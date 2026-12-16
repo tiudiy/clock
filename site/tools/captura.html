@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Captura de telas</title>
+<style>body{background:#111;color:#ccc;font:14px sans-serif;margin:20px} canvas{width:640px;border-radius:8px}</style></head>
+<body>
+<p>Página de apoio para gerar imagens e GIFs da tela do relógio, quadro a quadro, sem o 3D. Use pelo console: <code>step(1/15)</code>.</p>
+<div id="out"></div>
+<script type="module">
+import { OS } from '../js/os.js';
+import { audio } from '../js/audio.js';
+window.audio = audio;
+const os = new OS();
+window.os = os;
+document.getElementById('out').appendChild(os.canvas);
+// Tempo simulado: cada passo anda dt segundos, independente do relógio do computador.
+let sim = new Date(); sim.setHours(9, 58, 40, 0);
+window.setTime = (h, m, s = 0) => { sim = new Date(); sim.setHours(h, m, s, 0); };
+os.timeOverride = () => sim;
+window.step = (dt = 1 / 15) => { sim = new Date(sim.getTime() + dt * 1000); os.update(dt); };
+window.frame = () => os.canvas.toDataURL('image/png');
+window.ready = true;
+</script>
+</body></html>
