@@ -30,11 +30,11 @@ Quer ver de qualquer ângulo? Abra o [modelo 3D](3d/relogio.stl) e gire com o mo
 | Alto-falante 8 Ω em caixinha | Lado esquerdo, atrás da placa | Alarmes e efeitos |
 | 3 células de 3,7 V e 1600 mAh | Em pé, atrás da placa | Energia fora da tomada. Em paralelo, somam cerca de 4800 mAh |
 | Módulo **TP4056** (HW-373 V1.2.1) com USB-C | Atrás das células | Carrega as células |
-| Chave de alavanca metálica | Lado direito, em cima | Chave da montagem |
+| Chave de alavanca metálica | Lado direito, em cima | Desliga só a placa. A luz e o carregador continuam na bateria |
 | Botão com tampa amarela | Em cima, do lado direito | Acende o filamento |
-| Filamento de LED amarelo-esverdeado | Lado direito, abaixo da chave | Luz de efeito na mesa |
+| Filamento de LED amarelo-esverdeado | Lado direito, abaixo da chave | Luz de efeito, ligada direto na bateria |
 | Fio de cobre grosso | Em toda a volta | Estrutura e pé |
-| Fio de cobre fino | Em cima e atrás | Ligação das células com o carregador e o botão |
+| Fio de cobre fino | Em cima e atrás | Ligações da bateria |
 
 ## Antes de copiar: cuidado com as células
 
@@ -68,11 +68,32 @@ Esta é uma ordem sugerida a partir das fotos do relógio pronto, para quem quer
 6. **Confira a inclinação.** A tela fica inclinada para trás, o que ajuda a ler de cima. No modelo 3D ela tem cerca de 28 graus, estimados pelas fotos.
 7. **Encaixe a placa** e prenda pelos furos dos cantos. Não encoste o cobre nas soldas nem nos componentes de trás.
 8. **Coloque o alto-falante** na lateral esquerda e ligue no conector da placa.
-9. **Prenda a chave, o botão e o filamento** no lado direito. Todo LED precisa do **resistor** ou da alimentação que o fabricante indica.
+9. **Prenda a chave, o botão e o filamento** no lado direito. Ponha um **resistor** em série com o filamento, como explicado na [ligação elétrica](#a-ligação-elétrica).
 10. **Deixe a energia por último.** Confira a polaridade com o multímetro antes de ligar, e procure curto entre positivo e estrutura.
 
 ## A ligação elétrica
 
-O caminho exato dos fios da chave, do botão e do filamento **ainda não está documentado**. As fotos mostram onde cada peça fica, mas não bastam para desenhar um esquema confiável. Não copie a parte elétrica só olhando as imagens.
+```mermaid
+flowchart LR
+  USB1[USB-C do módulo] --> TP[Módulo TP4056]
+  CEL[3 células em paralelo] <--> TP
+  TP --> CH[Chave de alavanca] --> BAT[Entrada de bateria da placa ES3C28P]
+  CEL --> BT[Botão amarelo] --> LED[Filamento de LED de 3 V]
+  USB2[USB-C da placa] --> PL[Placa ES3C28P]
+  BAT --> PL
+```
+
+- **Células:** as três em paralelo, ligadas no módulo de carga.
+- **Placa:** recebe a energia do módulo pela **entrada de bateria** dela.
+- **Chave:** desliga só a placa. O desenho mostra a chave no fio entre o módulo e a placa, que é o lugar esperado para essa função.
+- **Filamento:** é de 3 V, vem direto da bateria e não passa pela chave. No relógio original, ele está **sem resistor**. O botão aparece no desenho porque, na foto, a luz está acesa com ele apertado.
+
+O desenho mostra o caminho da energia, não cada fio. Confira a polaridade no conector da placa com um multímetro antes de ligar.
+
+**Se for copiar, use um resistor no filamento.** Uma célula de lítio cheia chega a 4,2 V, acima dos 3 V do filamento. Sem resistor, a corrente sobe, o filamento esquenta e dura menos. A conta é:
+
+`resistor (ohms) = (4,2 - 3,0) / corrente do filamento (em ampères)`
+
+Para um filamento de 60 mA, por exemplo, dá 20 Ω. Use a corrente indicada pelo fabricante do seu.
 
 O filamento e o botão são independentes do firmware: o relógio funciona igual sem eles.
