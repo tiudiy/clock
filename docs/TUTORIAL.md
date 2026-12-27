@@ -1,6 +1,8 @@
-# Relógio Construtor: o passo a passo completo
+# Relógio Construtor: como foi feito
 
-Um relógio de mesa com tela touch, microfone e alto-falante. Dentro dele mora um operário que reconstrói a hora a cada minuto, barra por barra. Este guia mostra como fazer as duas partes do projeto: **o site interativo** (que você está vendo) e **o relógio de verdade** com a placa ES3C28P.
+Um relógio de mesa com tela touch, microfone e alto-falante. Dentro dele mora um operário que reconstrói a hora a cada minuto, barra por barra. Este guia explica **como o projeto foi feito por dentro**: o site interativo, a gaiola de latão e o código do operário.
+
+> **Só quer montar e usar o relógio?** Vá direto para o [manual](MANUAL.md).
 
 > **Créditos.** A ideia vem do **Sulphon OS v13**, de Ishaan, publicado com licença MIT: o operário "Builder", os mostradores, os temas e o truque de só enviar as linhas que mudaram. Esta versão foi reescrita do zero em JavaScript, ganhou novas interações (toque direto, microfone, som, modelo 3D) e foi pensada para a placa ES3C28P. Se você publicar a sua, mantenha esse crédito.
 
@@ -28,7 +30,7 @@ Um relógio de mesa com tela touch, microfone e alto-falante. Dentro dele mora u
 Não tem build, não tem framework. São arquivos estáticos que qualquer servidor entrega. Isso facilita muito para ensinar: abriu o arquivo, viu o código.
 
 ```
-tiudiy-clock/
+site/
 ├── index.html          a página, com as 11 seções
 ├── css/style.css       visual; as cores são variáveis CSS trocadas pelo tema
 ├── js/
@@ -43,7 +45,7 @@ tiudiy-clock/
 │   ├── sun.js          nascer/pôr do sol e fase da lua
 │   ├── util.js         temas, matemática, desenho de 7 segmentos
 │   └── vendor/         three.js e dois complementos (MIT), copiados para funcionar offline
-└── TUTORIAL.md         este guia
+└── tools/              página usada para tirar as capturas
 ```
 
 A regra de ouro do projeto: **o mesmo código que desenha a tela do site é o que vai para o relógio**, só traduzido para C++. Por isso a tela do site tem exatamente o tamanho da tela da placa (320×240) e o operário pensa do mesmo jeito nos dois.
@@ -207,6 +209,14 @@ A página Jogos tem um menu e seis jogos. Cada jogo é um objeto com `init`, `up
 
 `G.voice()` devolve o nível do microfone ou, sem microfone, 0,75 enquanto o dedo está na tela. Assim todo jogo de voz ou de sopro também funciona só com toque. Os recordes ficam no `localStorage` (no firmware, use a NVS do ESP32).
 
+### 4.3 Agenda e avisos (`js/agenda.js` no site, `src/agenda.h` no firmware)
+
+- Compromissos ficam salvos no relógio (localStorage no site, memória NVS na placa). Cada um tem nome, horário, dias, minutos de antecedência e se toca como alarme.
+- Google Agenda: cole o "Endereço secreto no formato iCal" no painel. O relógio lê os próximos 7 dias (eventos únicos e repetições diárias/semanais).
+- Avisos de fora chegam pelo ntfy.sh: escolha um canal no painel. E-mail: encaminhe para `ntfy-SEUCANAL@ntfy.sh`. WhatsApp: MacroDroid/Tasker/IFTTT no Android mandando para o canal com a etiqueta `whatsapp`. Etiquetas aceitas: email, whatsapp, teams, chat, agenda, alarme. Prioridade 5 fica na tela até alguém tocar.
+- Na rede local: `http://relogio.local/notify?title=Oi&msg=Teste&src=chat`.
+- Não perturbe guarda os avisos sem som no intervalo escolhido; alarmes continuam tocando.
+
 ## 5. Toque, gestos e páginas
 
 `os.pointer(tipo, x, y)` recebe toques em coordenadas da tela (0 a 320, 0 a 240). Ele vem do mouse, do dedo, do clique na tela 3D ou do pad redondo da página. A ordem de decisão:
@@ -288,7 +298,7 @@ O tema troca **variáveis CSS** (`--pri`, `--acc`, …) na raiz. Todo o CSS usa 
 ## 9. Publicando na Vercel
 
 1. Crie uma conta em vercel.com.
-2. Suba a pasta `tiudiy-clock` para um repositório no GitHub (ou use `npx vercel` dentro da pasta).
+2. Suba a pasta `site` para um repositório no GitHub (ou use `npx vercel` dentro da pasta).
 3. Na Vercel: **Add New → Project**, escolha o repositório. Framework: **Other**. Sem comando de build. Diretório de saída: a raiz.
 4. Deploy. Em um minuto você tem um endereço `https://…vercel.app`.
 
@@ -298,10 +308,12 @@ Também funciona no Netlify, GitHub Pages ou em qualquer hospedagem que sirva ar
 
 ### Peças
 
+A lista para comprar, com preços e cuidados, está no [manual](MANUAL.md#1-o-que-comprar). Para a gaiola:
+
 | Qtd | Peça | Observação |
 |---|---|---|
 | 1 | Placa **ES3C28P** (ESP32-S3 N16R8, tela IPS 2,8" 240×320, touch capacitivo) | já tem codec de áudio ES8311, amplificador, microfone, LED RGB, carregador de bateria e leitor de cartão |
-| 1 | Alto-falante 8 Ω, 1 a 2 W, conector 1,25 mm 2 pinos | vai no conector *speaker* |
+| 1 | Alto-falante 8 Ω, até 1,5 W, conector 1,25 mm 2 pinos | vai no conector *speaker* |
 | 1 | Bateria Li-Po 3,7 V, 1000 a 2000 mAh, conector 1,25 mm 2 pinos | **confira a polaridade**: conectores de bateria não têm padrão |
 | 1 | Cabo USB-C de dados | |
 | 1 | LED WS2812 (opcional) | para o farol no mastro |
@@ -336,116 +348,31 @@ Fonte: página e manual da ES3C28P no LCDwiki (lcdwiki.com/2.8inch_ESP32-S3_Disp
 
 ## 11. O firmware na ES3C28P
 
-O firmware original do Sulphon foi feito para outro hardware (ESP32-C3, tela 160×128, um sensor de toque e buzzer). Para a ES3C28P a estrutura continua a mesma, mudam os "drivers". Este é o roteiro.
+O firmware está pronto na pasta [`firmware/`](../firmware). Para gravar, siga o [manual, parte 3](MANUAL.md#3-gravar-o-programa-no-relógio).
 
-### Ambiente
+É um projeto PlatformIO com o núcleo Arduino e duas bibliotecas: **LovyanGFX** (tela) e **ArduinoJson**. O operário do site foi traduzido de JavaScript para C++ quase linha a linha. Cada assunto fica em um arquivo de `firmware/src`:
 
-- **Arduino IDE 2** com o core **esp32 da Espressif** (Gerenciador de Placas).
-- Placa: **ESP32S3 Dev Module**.
-- Flash Size: **16MB**, PSRAM: **OPI PSRAM**, Partition: uma com app grande (por exemplo *16M Flash (3MB APP/9.9MB FATFS)*), USB CDC On Boot: **Enabled**.
-- Bibliotecas: **LovyanGFX** (tela + toque), **Adafruit NeoPixel** (LED), **ArduinoJson** (clima), **WiFiManager** (configurar o Wi-Fi pelo celular) e uma biblioteca para o codec ES8311 (a **arduino-audio-driver**, de pschatzmann, suporta esse chip).
+| Arquivo | O que faz |
+|---|---|
+| `main.cpp` | Liga tudo: toque, páginas, barra de status e o envio para a tela |
+| `config.h` | Pinos da placa e valores padrão |
+| `gfx.h`, `px.h` | Tela, temas de cor e o desenho em pixel art |
+| `builder.h` | O operário: planejador, tarefas, física e brincadeiras |
+| `scene.h` | Céu, sol, lua e clima |
+| `faces.h`, `pages.h` | Os outros mostradores e as telas internas |
+| `net.h`, `panel_html.h` | Wi-Fi, clima, agenda, ntfy, API e o painel |
+| `agenda.h` | Compromissos, avisos e alarmes |
+| `spotify.h`, `drawer.h`, `volume.h` | Spotify, a gaveta e o controle de volume |
+| `audio.h` | Alto-falante, microfone e detecção de palma |
+| `battery.h`, `charge.h` | Porcentagem da bateria e aviso de carga |
+| `sim.h` | Modo simulação |
+| `state.h` | Ajustes salvos na memória da placa |
 
-### Tela e toque com LovyanGFX
+**O quadro na PSRAM.** Tudo é desenhado em um quadro de 320×240 na memória. A função `pushFrame()` compara cada linha com a do quadro anterior e envia só as diferentes.
 
-Ponto de partida para configurar a tela com os pinos da tabela acima:
+**Tela nova?** Crie a função de desenho, some um item em `PAGE_NAMES` e um `case` em `drawPage()`. Para ela aparecer na vitrine, some também uma cena em `sim.h`.
 
-```cpp
-#define LGFX_USE_V1
-#include <LovyanGFX.hpp>
-
-class LGFX : public lgfx::LGFX_Device {
-  lgfx::Panel_ILI9341 _panel;
-  lgfx::Bus_SPI       _bus;
-  lgfx::Light_PWM     _light;
-  lgfx::Touch_FT5x06  _touch;   // o FT6336 fala o mesmo protocolo
-public:
-  LGFX() {
-    { auto c = _bus.config();
-      c.spi_host = SPI2_HOST; c.spi_mode = 0;
-      c.freq_write = 40000000; c.freq_read = 16000000;
-      c.pin_sclk = 12; c.pin_mosi = 11; c.pin_miso = 13; c.pin_dc = 46;
-      _bus.config(c); _panel.setBus(&_bus); }
-    { auto c = _panel.config();
-      c.pin_cs = 10; c.pin_rst = -1; c.pin_busy = -1;
-      c.panel_width = 240; c.panel_height = 320;
-      c.invert = true;          // painéis IPS costumam precisar; se as cores saírem trocadas, mude para false
-      c.rgb_order = false;
-      c.bus_shared = true;      // o barramento é compartilhado com o cartão SD
-      _panel.config(c); }
-    { auto c = _light.config();
-      c.pin_bl = 45; c.invert = false; c.freq = 44100; c.pwm_channel = 7;
-      _light.config(c); _panel.setLight(&_light); }
-    { auto c = _touch.config();
-      c.i2c_port = 0; c.i2c_addr = 0x38; c.pin_sda = 16; c.pin_scl = 15;
-      c.pin_int = 17; c.pin_rst = 18; c.freq = 400000;
-      c.x_min = 0; c.x_max = 239; c.y_min = 0; c.y_max = 319;
-      _touch.config(c); _panel.setTouch(&_touch); }
-    setPanel(&_panel);
-  }
-};
-LGFX tft;
-
-void setup() {
-  tft.init();
-  tft.setRotation(1);          // paisagem: 320 x 240
-  tft.setBrightness(200);
-}
-```
-
-Teste primeiro só isso: `tft.fillScreen(TFT_RED)` e um `tft.getTouch(&x, &y)` imprimindo no Serial. Se o toque sair espelhado, ajuste a rotação ou os limites `x_min/x_max`.
-
-### O quadro na PSRAM e as linhas alteradas
-
-Com 8 MB de PSRAM sobra espaço para dois quadros inteiros (150 KB cada):
-
-```cpp
-LGFX_Sprite frame(&tft);
-uint16_t* prev;                       // quadro anterior
-
-void setupFrame() {
-  frame.setPsram(true);
-  frame.setColorDepth(16);
-  frame.createSprite(320, 240);
-  prev = (uint16_t*)ps_malloc(320 * 240 * 2);
-}
-
-void pushChangedRows() {
-  uint16_t* cur = (uint16_t*)frame.getBuffer();
-  for (int y = 0; y < 240; y++) {
-    uint16_t* a = cur + y * 320; uint16_t* b = prev + y * 320;
-    if (memcmp(a, b, 640) == 0) continue;                    // linha igual: pula
-    int y0 = y;
-    while (y + 1 < 240 && memcmp(cur + (y + 1) * 320, prev + (y + 1) * 320, 640) != 0) y++;
-    tft.pushImage(0, y0, 320, y - y0 + 1, cur + y0 * 320);  // envia o bloco de linhas
-    memcpy(prev + y0 * 320, cur + y0 * 320, (y - y0 + 1) * 640);
-  }
-}
-```
-
-### Áudio: alto-falante e microfone
-
-1. Ligue o amplificador: `pinMode(1, OUTPUT); digitalWrite(1, LOW);`
-2. Inicie o I2S (core 3.x, biblioteca `ESP_I2S.h`) com MCLK 4, BCLK 5, LRCK 7, DOUT 8, DIN 6, 16 bits, 16 kHz.
-3. Configure o ES8311 pelo I2C (o mesmo barramento do toque, pinos 16/15). Use a biblioteca de codec em vez de escrever registradores na mão.
-4. **Som:** gere a onda (quadrada ou senoidal) em um buffer e escreva no I2S. As frequências e envelopes são os mesmos do `audio.js`.
-5. **Microfone:** leia blocos de 256 amostras, calcule o RMS e o pico. As regras de palma, sopro e grito são as do `updateMic()`. Para o sopro, uma FFT pequena (biblioteca *arduinoFFT*) ou só um filtro passa-baixa já resolvem.
-
-### Portando o operário
-
-`builder.js` foi escrito para virar C++ quase linha a linha:
-
-- `slots`, `SEG_MASK`, `slot(d, s)` e `diffs()` viram arrays e funções iguais;
-- cada tarefa vira um `struct` com `kind`, `ph` e `t`, e `runTask()` vira um `switch`;
-- `Math.random()` vira `esp_random()`, `ctx.arc` vira `frame.fillCircle`, `roundRect` vira `frame.fillSmoothRoundRect`;
-- o laço chama `update(dt)` e `draw()` no sprite e depois `pushChangedRows()`.
-
-O arquivo `s_builder.h` do Sulphon original também é uma ótima referência de como desenhar rápido no microcontrolador.
-
-### LED, bateria e Wi-Fi
-
-- **LED:** `Adafruit_NeoPixel led(1, 42, NEO_GRB + NEO_KHZ800);` com a cor `led` do tema.
-- **Bateria:** `analogReadMilliVolts(9)`; confira no esquema da sua placa se existe divisor de tensão e multiplique pelo fator dele.
-- **Wi-Fi, hora e clima:** WiFiManager para configurar, `configTzTime("<-03>3", "pool.ntp.org")` para o horário de Brasília e a mesma URL da Open-Meteo do `os.js`.
+**Conferência automática.** A cada mudança enviada ao GitHub, o firmware e o programa de Windows são compilados e o programa de Windows passa por um teste ([`conferir.yml`](../.github/workflows/conferir.yml)).
 
 ## 12. Ideias para ir além
 
@@ -453,22 +380,5 @@ O arquivo `s_builder.h` do Sulphon original também é uma ótima referência de
 - **Cartão microSD** com sons gravados e músicas para o alarme.
 - **Dois relógios** conversando por ESP-NOW: o operário de um "joga" uma barra para o outro.
 - **Modo aula:** uma página mostrando, ao vivo, o estado do cérebro do operário (tarefa atual e listas de barras).
-- **Painel web** no próprio relógio, servido pelo ESP32, para alarmes, tema e recado.
 
 Bom projeto! Se fizer o seu, mostre para a comunidade Tiudiy.
-
-## 4.3 Agenda e avisos (`js/agenda.js` no site, `src/agenda.h` no firmware)
-
-- Compromissos ficam salvos no relógio (localStorage no site, memória NVS na placa). Cada um tem nome, horário, dias, minutos de antecedência e se toca como alarme.
-- Google Agenda: cole o "Endereço secreto no formato iCal" no painel. O relógio lê os próximos 7 dias (eventos únicos e repetições diárias/semanais).
-- Avisos de fora chegam pelo ntfy.sh: escolha um canal no painel. E-mail: encaminhe para `ntfy-SEUCANAL@ntfy.sh`. WhatsApp: MacroDroid/Tasker/IFTTT no Android mandando para o canal com a etiqueta `whatsapp`. Etiquetas aceitas: email, whatsapp, chat, agenda, alarme. Prioridade 5 fica na tela até alguém tocar.
-- Na rede local: `http://relogio.local/notify?title=Oi&msg=Teste&src=chat`.
-- Não perturbe guarda os avisos sem som no intervalo escolhido; alarmes continuam tocando.
-
-## 5. Firmware (pasta `firmware/`)
-
-1. `pip install platformio` (ou a extensão PlatformIO do VS Code).
-2. Placa no USB com cabo de dados (aparece como CH340). No WSL: `usbipd bind --busid X` e `usbipd attach --wsl --busid X`.
-3. Backup do original: `esptool --chip esp32s3 --port /dev/ttyUSB0 read_flash 0 0x1000000 backup.bin`.
-4. `cd firmware && pio run -t upload`.
-5. Primeiro uso: conecte na rede Wi-Fi "Relogio-Construtor", escolha sua rede e depois abra http://relogio.local.

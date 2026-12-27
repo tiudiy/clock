@@ -1,8 +1,106 @@
 # Galeria
 
-Capturas geradas a partir do código do relógio e do site.
+Imagens do firmware **1.9.2**, geradas a partir do código do relógio, com dados de exemplo.
 
-## Animações e interações
+## Montando a hora
+
+![Das 9:59 às 10:00](telas/anim/reconstrucao.gif)
+
+## As 13 telas
+
+|  |  |  |
+|---|---|---|
+| ![Relógio](telas/tela-relogio.png)<br>Relógio | ![Tempo](telas/tela-tempo.png)<br>Tempo | ![Detalhes](telas/tela-detalhes.png)<br>Detalhes |
+| ![Foco](telas/tela-foco.png)<br>Foco | ![Timer](telas/tela-timer.png)<br>Timer | ![Cronômetro](telas/tela-cronometro.png)<br>Cronômetro |
+| ![Agenda](telas/tela-agenda.png)<br>Agenda | ![Mundo](telas/tela-mundo.png)<br>Mundo | ![Calendário](telas/tela-calendario.png)<br>Calendário |
+| ![Respirar](telas/tela-respirar.png)<br>Respirar | ![Música](telas/tela-musica.png)<br>Música | ![Sistema](telas/tela-sistema.png)<br>Sistema |
+| ![Ajustes](telas/tela-ajustes.png)<br>Ajustes |  |  |
+
+## Mostradores
+
+|  |  |  |
+|---|---|---|
+| ![Construtor](telas/mostrador-construtor.png)<br>Construtor | ![Grande](telas/mostrador-grande.png)<br>Grande | ![Neon](telas/mostrador-neon.png)<br>Neon |
+| ![Analógico](telas/mostrador-analogico.png)<br>Analógico | ![Retrô](telas/mostrador-retro.png)<br>Retrô | ![Palavras](telas/mostrador-palavras.png)<br>Palavras |
+
+## Temas, cores e roupas
+
+**Temas dos mostradores**
+
+![Temas](telas/grade-temas.png)
+
+**Cores das telas internas**
+
+![Cores](telas/grade-cores.png)
+
+**Roupas do operário**
+
+![Roupas](telas/grade-roupas.png)
+
+## Um dia do operário
+
+|  |  |  |
+|---|---|---|
+| ![O céu, das 5h às 21h](telas/anim/dia-inteiro.gif)<br>O céu, das 5h às 21h | ![Café](telas/anim/cafe.gif)<br>Café | ![Jornal](telas/anim/jornal.gif)<br>Jornal |
+| ![Aceno](telas/anim/aceno.gif)<br>Aceno | ![Pipa](telas/anim/pipa.gif)<br>Pipa | ![Com os pássaros](telas/anim/passaros.gif)<br>Com os pássaros |
+| ![Almoço](telas/anim/almoco.gif)<br>Almoço | ![Bola](telas/anim/bola.gif)<br>Bola | ![Pedrinha](telas/anim/chute.gif)<br>Pedrinha |
+| ![Sorvete no calor](telas/anim/sorvete.gif)<br>Sorvete no calor | ![Regando](telas/anim/regar.gif)<br>Regando | ![Varrendo](telas/anim/varrer.gif)<br>Varrendo |
+| ![Estrelas](telas/anim/estrelas.gif)<br>Estrelas | ![Violão](telas/anim/violao.gif)<br>Violão | ![Dormindo](telas/anim/dormindo.gif)<br>Dormindo |
+
+## Clima
+
+|  |  |  |
+|---|---|---|
+| ![Chuva](telas/anim/chuva.gif)<br>Chuva | ![Tempestade](telas/anim/tempestade.gif)<br>Tempestade | ![Neve](telas/anim/neve.gif)<br>Neve |
+| ![Neblina](telas/anim/neblina.gif)<br>Neblina | ![Chuva à noite](telas/anim/chuva-noite.gif)<br>Chuva à noite | ![Tempestade à noite](telas/anim/tempestade-noite.gif)<br>Tempestade à noite |
+| ![Neve à noite](telas/anim/neve-noite.gif)<br>Neve à noite | ![Rajada de vento](telas/anim/vento.gif)<br>Rajada de vento |  |
+
+## Brincadeiras
+
+|  |  |  |
+|---|---|---|
+| ![Barra derrubada](telas/anim/derrubar-barra.gif)<br>Barra derrubada | ![Pego no ar](telas/anim/susto.gif)<br>Pego no ar | ![Pedra na tela](telas/anim/pedra-na-tela.gif)<br>Pedra na tela |
+| ![Hora nova com fogos](telas/anim/monta-hora.gif)<br>Hora nova com fogos |  |  |
+
+## Avisos e alarme
+
+|  |  |  |
+|---|---|---|
+| ![WhatsApp](telas/aviso-whatsapp.png)<br>WhatsApp | ![Teams](telas/aviso-teams.png)<br>Teams | ![E-mail](telas/aviso-email.png)<br>E-mail |
+| ![Mensagem](telas/aviso-chat.png)<br>Mensagem | ![Agenda](telas/aviso-agenda.png)<br>Agenda | ![Urgente](telas/aviso-aviso.png)<br>Urgente |
+| ![Aviso chegando](telas/anim/avisos.gif)<br>Aviso chegando | ![Alarme tocando](telas/anim/alarme.gif)<br>Alarme tocando |  |
+
+## Spotify e bateria
+
+|  |  |  |
+|---|---|---|
+| ![Tocando, na tela da hora](telas/spotify-relogio.png)<br>Tocando, na tela da hora | ![Gaveta aberta](telas/spotify-gaveta.png)<br>Gaveta aberta | ![Abrindo a gaveta](telas/anim/spotify-gaveta.gif)<br>Abrindo a gaveta |
+
+![Bateria](telas/grade-bateria.png)
+
+## Configuração
+
+|  |  |  |
+|---|---|---|
+| ![QR do Wi-Fi](telas/wifi-qr.png)<br>QR do Wi-Fi | ![QR do painel](telas/wifi-painel.png)<br>QR do painel | ![Calibração do toque](telas/calibrar.png)<br>Calibração do toque |
+| ![Sair da simulação](telas/simulacao-sair.png)<br>Sair da simulação | ![Música sem Spotify](telas/tela-musica-conectar.png)<br>Música sem Spotify |  |
+
+## Painel no navegador
+
+|  |  |
+|---|---|
+| ![Wi-Fi](telas/painel-wifi.png)<br>Wi-Fi | ![Agenda](telas/painel-agenda.png)<br>Agenda |
+| ![Integrações](telas/painel-integracoes.png)<br>Integrações | ![Spotify](telas/painel-spotify.png)<br>Spotify |
+| ![Testar avisos](telas/painel-avisos.png)<br>Testar avisos | ![Aparência](telas/painel-aparencia.png)<br>Aparência |
+| ![Não perturbe e avançado](telas/painel-avancado.png)<br>Não perturbe e avançado |  |
+
+---
+
+# Do site interativo
+
+Estas são do [site](../site), que veio antes do relógio. Ele tem jogos, páginas e mostradores que **não existem no relógio de verdade**.
+
+### Animações e interações
 
 |  |  |  |  |
 |---|---|---|---|
@@ -12,7 +110,7 @@ Capturas geradas a partir do código do relógio e do site.
 | ![personagem](midia/personagem.png)<br>`personagem` | ![pipa](midia/pipa.gif)<br>`pipa` | ![reconstrucao](midia/reconstrucao.gif)<br>`reconstrucao` | ![retro](midia/retro.gif)<br>`retro` |
 | ![tempestade](midia/tempestade.gif)<br>`tempestade` | ![vento-capacete](midia/vento-capacete.gif)<br>`vento-capacete` |
 
-## Rotina, clima e jogos
+### Rotina, clima e jogos
 
 |  |  |  |  |
 |---|---|---|---|
@@ -24,7 +122,7 @@ Capturas geradas a partir do código do relógio e do site.
 | ![r-exercicio](midia/rotina-clima-jogos/r-exercicio.gif)<br>`r-exercicio` | ![r-jornal](midia/rotina-clima-jogos/r-jornal.gif)<br>`r-jornal` | ![r-livro](midia/rotina-clima-jogos/r-livro.gif)<br>`r-livro` | ![r-regar](midia/rotina-clima-jogos/r-regar.gif)<br>`r-regar` |
 | ![r-sonambulo](midia/rotina-clima-jogos/r-sonambulo.gif)<br>`r-sonambulo` | ![r-varrer](midia/rotina-clima-jogos/r-varrer.gif)<br>`r-varrer` | ![r-violao](midia/rotina-clima-jogos/r-violao.gif)<br>`r-violao` |
 
-## Mostradores
+### Mostradores
 
 |  |  |  |  |
 |---|---|---|---|
@@ -32,21 +130,21 @@ Capturas geradas a partir do código do relógio e do site.
 | ![face-neon](midia/face-neon.png)<br>`face-neon` | ![face-orbita](midia/face-orbita.png)<br>`face-orbita` | ![face-palavras](midia/face-palavras.png)<br>`face-palavras` | ![face-particulas](midia/face-particulas.png)<br>`face-particulas` |
 | ![face-retro](midia/face-retro.png)<br>`face-retro` | ![face-som](midia/face-som.png)<br>`face-som` |
 
-## Páginas
+### Páginas
 
 |  |  |  |  |
 |---|---|---|---|
 | ![pagina-ajustes](midia/pagina-ajustes.png)<br>`pagina-ajustes` | ![pagina-ceu](midia/pagina-ceu.png)<br>`pagina-ceu` | ![pagina-clima](midia/pagina-clima.png)<br>`pagina-clima` | ![pagina-cronometro](midia/pagina-cronometro.png)<br>`pagina-cronometro` |
 | ![pagina-foco](midia/pagina-foco.png)<br>`pagina-foco` | ![pagina-respirar](midia/pagina-respirar.png)<br>`pagina-respirar` | ![pagina-timer](midia/pagina-timer.png)<br>`pagina-timer` | ![pagina-voo](midia/pagina-voo.png)<br>`pagina-voo` |
 
-## Visões gerais
+### Visões gerais
 
 |  |  |
 |---|---|
 | ![grade-mostradores](midia/grade-mostradores.png)<br>`grade-mostradores` | ![grade-paginas](midia/grade-paginas.png)<br>`grade-paginas` |
 | ![grade-temas](midia/grade-temas.png)<br>`grade-temas` |
 
-## Site e modelo 3D
+### Site e modelo 3D
 
 |  |  |
 |---|---|
