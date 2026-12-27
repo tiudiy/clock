@@ -197,6 +197,8 @@ O programa **Relógio Avisos** fica perto do relógio do Windows e repassa para 
 
 ![Menu do programa no Windows](telas/windows-menu.png)
 
+(A aparência das letras pode variar no seu Windows.)
+
 ### Instalar
 
 1. Na pasta `windows-app`, dê dois cliques em **`RelogioAvisos.exe`**. Não tem instalador; se quiser, mova antes o arquivo para uma pasta fixa.
