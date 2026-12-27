@@ -1,14 +1,63 @@
 # Relógio Construtor · Tiudiy
 
-Relógio de mesa feito com a placa **ES3C28P** (ESP32-S3 com tela touch de 2,8", microfone e alto-falante). Um pequeno operário monta a hora, barra por barra, a cada minuto. O céu, o clima e a roupa dele seguem o dia de verdade na sua cidade.
+Um relógio de mesa com tela de toque, feito à mão com fio de cobre, em volta de uma placa **ESP32-S3**. Dentro da tela mora um operário que monta a hora, barra por barra, a cada minuto. O céu, o clima e a roupa dele seguem o dia de verdade na sua cidade.
 
-![O operário trocando 9:59 por 10:00](docs/telas/anim/reconstrucao.gif)
+![O relógio em 3D, girando com a tela ligada](docs/3d/girando.gif)
 
-**Quer montar o seu? Siga o [manual completo](docs/MANUAL.md)**: peças, ligação, gravação, Wi-Fi, avisos do computador e do celular, Spotify e uso. Não precisa soldar nem saber programar.
+**[Manual completo](docs/MANUAL.md)** · **[Como foi montado](docs/MONTAGEM.md)** · **[Galeria](docs/GALERIA.md)** · **[Girar o modelo em 3D](docs/3d/relogio.stl)**
 
-Versão atual do firmware: **1.9.2**.
+## O relógio pronto
+
+| De frente | Por trás | Com a luz acesa |
+|---|---|---|
+| ![Relógio de frente](docs/fotos/frente.jpg) | ![Relógio por trás](docs/fotos/tras.jpg) | ![Filamento aceso](docs/fotos/luz-acesa.jpg) |
+
+Todas as fotos estão na [montagem](docs/MONTAGEM.md).
+
+## Por dentro
+
+![Peças do relógio](docs/3d/pecas.png)
+
+| Desmontando | Botão e filamento de LED |
+|---|---|
+| ![O relógio se desmonta e volta](docs/3d/desmontando.gif) | ![O filamento acende](docs/3d/luz.gif) |
+
+O modelo foi desenhado a partir das fotos: a posição das peças é aproximada. A tela nas animações é a imagem do próprio firmware.
+
+## Especificações técnicas
+
+| | |
+|---|---|
+| **Placa** | ES3C28P, com ESP32-S3 N16R8: dois núcleos de até 240 MHz, 16 MB de flash e 8 MB de PSRAM |
+| **Tela** | IPS de 2,8", 320×240, controlador ILI9341V por SPI a 40 MHz |
+| **Toque** | Capacitivo, FT6336G por I2C |
+| **Som** | Codec ES8311 por I2S, microfone na placa e alto-falante de 8 Ω |
+| **Rede** | Wi-Fi de 2,4 GHz, painel no navegador e API HTTP local |
+| **Luz** | LED RGB WS2812 da placa e, nesta montagem, um filamento de LED com botão |
+| **Bateria** | 3 células de 3,7 V e 1600 mAh em paralelo, cerca de 4800 mAh somados |
+| **Carga** | USB-C da placa ou de um módulo TP4056 (HW-373 V1.2.1) |
+| **Estrutura** | Fio de cobre dobrado e soldado |
+| **Firmware** | 1.9.2, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson |
+| **Avisos do computador** | Programa para Windows 10 e 11 e para macOS 13 ou mais novo |
+
+<details>
+<summary><b>Pinos usados</b></summary>
+
+| Função | GPIO |
+|---|---|
+| Tela SPI: CS / DC / SCK / MOSI / MISO | 10 / 46 / 12 / 11 / 13 |
+| Luz de fundo da tela | 45 |
+| Toque: SDA / SCL / RST / INT | 16 / 15 / 18 / 17 |
+| Áudio I2S: MCLK / BCLK / LRCK / DOUT / DIN | 4 / 5 / 7 / 8 / 6 |
+| Liga o amplificador (nível baixo = ligado) | 1 |
+| LED RGB | 42 |
+| Leitura da bateria | 9 |
+
+</details>
 
 ## O que ele faz
+
+![O operário trocando 9:59 por 10:00](docs/telas/anim/reconstrucao.gif)
 
 - **Hora em blocos** que o operário remonta a cada minuto. Dá para tocar nele, arrastar, derrubar barras, bater palma e soprar no microfone.
 - **13 telas**: hora, tempo, detalhes do clima, foco, timer, cronômetro, agenda, mundo, calendário, respirar, música, sistema e ajustes.
@@ -41,14 +90,19 @@ Todas as telas, temas e animações estão na [galeria](docs/GALERIA.md). As ima
 
 ## Peças
 
+**Para o relógio funcionar**
+
 | Qtd | Peça | Preço estimado |
 |---|---|---|
 | 1 | Placa **ES3C28P** (a ES3N28P não tem toque e não serve) | R$ 40 a R$ 120 |
 | 1 | Cabo USB-C de dados | R$ 10 a R$ 20 |
 | 1 | Alto-falante 8 Ω, até 1,5 W, conector 1,25 mm de 2 pinos (recomendado) | R$ 5 a R$ 15 |
-| 1 | Bateria de lítio 3,7 V, conector 1,25 mm de 2 pinos (opcional, **confira a polaridade**) | R$ 20 a R$ 40 |
 
-Estimativas para o Brasil, em dezembro de 2026. Detalhes e cuidados com a bateria no [manual](docs/MANUAL.md#1-o-que-comprar).
+**Para a montagem das fotos:** 3 células de lítio de 3,7 V, módulo TP4056, chave de alavanca, botão com tampa amarela, filamento de LED e fio de cobre. A lista completa e os cuidados estão na [montagem](docs/MONTAGEM.md).
+
+> **Atenção:** juntar e soldar células de lítio tem risco de curto e fogo. Dá para usar o relógio só no USB, ou com uma bateria pronta, com proteção e conector.
+
+Os preços são estimativas para o Brasil, de dezembro de 2026.
 
 ## Começo rápido
 
@@ -108,14 +162,11 @@ flowchart LR
 
 | Pasta | O que tem |
 |---|---|
-| [`firmware/`](firmware) | O programa do relógio (PlatformIO, Arduino, LovyanGFX, ArduinoJson) |
+| [`firmware/`](firmware) | O programa do relógio |
 | [`windows-app/`](windows-app) | **Relógio Avisos** para Windows |
 | [`mac-app/`](mac-app) | **Relógio Avisos** para Mac |
 | [`mac-avisos/`](mac-avisos) | Versão antiga do app do Mac, em Python, guardada como referência |
-| [`site/`](site) | Site com o relógio interativo e o modelo 3D. Tem jogos e mostradores que não existem no relógio |
-| [`docs/`](docs) | [Manual](docs/MANUAL.md), [tutorial de como foi feito](docs/TUTORIAL.md) e [galeria](docs/GALERIA.md) |
-
-Para ver o site no computador: `npx serve site` e abra `http://localhost:3000`.
+| [`docs/`](docs) | [Manual](docs/MANUAL.md), [montagem](docs/MONTAGEM.md), [código por dentro](docs/CODIGO.md), [galeria](docs/GALERIA.md) e modelo 3D |
 
 ## Segurança
 
@@ -124,5 +175,5 @@ O painel do relógio não tem senha. Use só em rede de confiança, não abra o 
 ## Créditos e licença
 
 - Inspirado no **Sulphon OS v13**, de Ishaan (licença MIT): o operário, os mostradores e o envio só das linhas que mudaram na tela. Reescrito do zero para a ES3C28P.
-- Clima: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) e observações METAR de [aviationweather.gov](https://aviationweather.gov/). Modelo 3D do site: three.js (MIT).
+- Clima: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) e observações METAR de [aviationweather.gov](https://aviationweather.gov/).
 - Licença [MIT](LICENSE) © 2026 Tiudiy.

@@ -49,11 +49,17 @@ A placa já traz o processador (ESP32-S3 com 16 MB de memória e 8 MB de PSRAM),
 |---|---|---|---|
 | 1 | Bateria de lítio de **3,7 V**, 1 célula, com circuito de proteção e conector **1,25 mm de 2 pinos** | A **polaridade** do conector, veja o passo 2 | R$ 20 a R$ 40 |
 
-**Opcional, para a gaiola de latão:** cerca de 1 m de vareta de latão de 2 mm, ferro de solda, estanho, fluxo e alicate. O passo a passo está no [tutorial](TUTORIAL.md#10-o-hardware-peças-e-montagem).
+**Opcional, para montar como o das fotos:** fio de cobre, chave, botão e filamento de LED. A lista e o passo a passo estão em [Como foi montado](MONTAGEM.md).
 
 > Os preços são estimativas para o Brasil, de dezembro de 2026. Mudam muito com loja, frete e imposto.
 
-**O que foi usado no relógio original:** a placa ES3C28P e três baterias de 3,7 V e 1600 mAh ligadas em paralelo (cerca de 4800 mAh somados), com uma plaquinha externa de carga que tem o próprio USB. Você não precisa copiar isso: uma bateria só, ligada na placa, já resolve. A montagem em paralelo tem riscos, explicados no passo 2.
+**O relógio original**
+
+| Frente | Por trás |
+|---|---|
+| ![Frente](fotos/frente.jpg) | ![Por trás](fotos/tras.jpg) |
+
+Ele usa a placa ES3C28P e três células de 3,7 V e 1600 mAh em paralelo (cerca de 4800 mAh somados), com um módulo de carga TP4056 que tem o próprio USB-C. Você não precisa copiar isso: uma bateria pronta, com proteção, já resolve. Leia os [cuidados com as células](MONTAGEM.md#antes-de-copiar-cuidado-com-as-células) antes.
 
 Dados da placa: [LCDwiki, 2.8inch ESP32-S3 Display](https://www.lcdwiki.com/2.8inch_ESP32-S3_Display).
 
@@ -401,4 +407,4 @@ curl -X POST http://relogio.local/api/settings -H "Content-Type: application/jso
 | `GET /api/bat` | Leituras da bateria em CSV |
 | `POST /api/restart` | Reinicia |
 
-O código está comentado e dividido por assunto em [`firmware/src`](../firmware/src). O [tutorial](TUTORIAL.md) explica como o operário funciona por dentro.
+O código está comentado e dividido por assunto em [`firmware/src`](../firmware/src). A página [O código por dentro](CODIGO.md) explica como o operário funciona.
