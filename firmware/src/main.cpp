@@ -16,6 +16,7 @@
 #include "scene.h"
 #include "faces.h"
 #include "agenda.h"
+#include "battery.h"
 #include "net.h"
 #include "px.h"
 
@@ -24,8 +25,8 @@ LGFX_Sprite fb(&lcd);
 static uint16_t* prevFrame = nullptr;
 static bld::Builder B;
 static int page = 0;
-static const int NPAGES = 14;
-static const char* PAGE_NAMES[] = { "RELOGIO", "TEMPO", "DETALHES", "FOCO", "TIMER", "CRONOMETRO", "AGENDA", "MUNDO", "CALENDARIO", "RESPIRAR", "JOGO", "MUSICA", "SISTEMA", "AJUSTES" };
+static const int NPAGES = 13;
+static const char* PAGE_NAMES[] = { "RELOGIO", "TEMPO", "DETALHES", "FOCO", "TIMER", "CRONOMETRO", "AGENDA", "MUNDO", "CALENDARIO", "RESPIRAR", "MUSICA", "SISTEMA", "AJUSTES" };
 static float fpsNow = 0; static int8_t rssiHist[48]; static int nHist = 0;
 static uint32_t ledUntil = 0; static uint32_t ledColor = 0;
 
@@ -129,22 +130,31 @@ static void btn(int x, int y, int w, int h, const String& label, std::function<v
   buttons.push_back({ x, y, w, h, fn });
 }
 
+static bool ptrDown();
+#include "volume.h"
 #include "pages.h"
+#include "drawer.h"
+#include "sim.h"
 
 static void goPage(int p) { p = (p + NPAGES) % NPAGES; if (p == page) return; page = p; audio::sfx("tap"); }
 
-struct TouchPtr { bool down = false, consumed = false; int x0 = 0, y0 = 0, x = 0, y = 0; uint32_t t0 = 0; };
+struct TouchPtr { bool down = false, consumed = false, drawer = false, vol = false; int x0 = 0, y0 = 0, x = 0, y = 0; uint32_t t0 = 0; };
 static TouchPtr ptr;
+static bool ptrDown() { return ptr.down; }
 static void onPointer(int type, int x, int y) {
   if (type == 0) {
     ptr = TouchPtr(); ptr.down = true; ptr.x0 = ptr.x = x; ptr.y0 = ptr.y = y; ptr.t0 = millis();
     if (agenda::alarmOn) { agenda::stopAlarm(); ptr.consumed = true; return; }
     if (agenda::showing && y < SB + 58) { agenda::dismiss(); ptr.consumed = true; return; }
-    if (page == 0 && S.face == 0 && y > SB && B.pointer(0, x, y - SB)) ptr.consumed = true;
+    if (gaveta::open) { ptr.drawer = true; gaveta::pointer(0, x, y); return; }
+    if (pg::musicaOn() && pg::volMusica.down(x, y)) { ptr.vol = true; return; }
+    if (page == 0 && S.face == 0 && y > SB && !gaveta::hot(x, y) && B.pointer(0, x, y - SB)) ptr.consumed = true;
     return;
   }
   if (!ptr.down) return;
   ptr.x = x; ptr.y = y;
+  if (ptr.drawer) { if (type == 2) ptr.down = false; if (gaveta::open) gaveta::pointer(type, x, y); return; }
+  if (ptr.vol) { if (type == 1) pg::volMusica.move(x); else { ptr.down = false; pg::volMusica.up(); } return; }
   if (type == 1) { if (ptr.consumed && page == 0) B.pointer(1, x, y - SB); return; }
   ptr.down = false;
   if (ptr.consumed) { if (page == 0) B.pointer(2, x, y - SB); return; }
@@ -153,6 +163,8 @@ static void onPointer(int type, int x, int y) {
   if (page == 0 && abs(dy) > 50 && abs(dy) > abs(dx)) { S.face = (S.face + (dy < 0 ? 1 : faces::N - 1)) % faces::N; scene::dirty = true; saveSettings(); audio::sfx("tap"); return; }
   if (abs(dx) < 14 && abs(dy) < 14) {
     for (auto& b : buttons) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) { audio::sfx("tap"); b.fn(); return; }
+    if (pg::musicaOn() && pg::volMusica.tap(x, y)) return;
+    if (gaveta::hot(x, y)) { gaveta::show(); return; }
     if (page == 0 && S.face == 0 && y > SB) B.tap(x, y - SB);
   }
 }
@@ -226,15 +238,15 @@ static void pgWeather() {
 // Sistema: quadros por segundo, memória, temperatura do chip, sinal do Wi-Fi, tempo ligado
 static void pgSystem() {
   int Y = SB; fb.fillRect(0, Y, SW, CH, px::uiBgC()); uint16_t cy = C(0x22d8f0), gr = C(0x2ee87a), wh = 0xFFFF, dm = C(0x1e7a4a);
-  px::ptxt(fb, "WI-FI", 8, Y + 4, wh, 1); px::ptxt(fb, S.ssid, 312, Y + 4, wh, 1, top_right); fb.fillRect(8, Y + 14, 304, 2, cy);
+  px::ptxt(fb, "WI-FI", 8, Y + 4, wh, 1); px::ptxt(fb, simOn ? String("EXEMPLO") : S.ssid, 312, Y + 4, wh, 1, top_right); fb.fillRect(8, Y + 14, 304, 2, cy);
   px::ptxt(fb, "SINAL 48 MIN", 8, Y + 22, cy, 2);
-  for (int i = 0; i < 48; i++) { int v = i < nHist ? rssiHist[(nHist - 1 - i) % 48] : -100; int h = constrain((v + 95) * 50 / 60, 1, 50); fb.fillRect(150 - i * 3, Y + 96 - h, 2, h, cy); }
+  for (int i = 0; i < 48; i++) { int v = simOn ? -58 + (int)(sinf(i * 0.35f) * 8 + sinf(i * 1.3f) * 4) : i < nHist ? rssiHist[(nHist - 1 - i) % 48] : -100; int h = constrain((v + 95) * 50 / 60, 1, 50); fb.fillRect(150 - i * 3, Y + 96 - h, 2, h, cy); }
   px::ptxt(fb, "agora", 8, Y + 100, C(0x2a8aa0), 1); px::ptxt(fb, "-48m", 150, Y + 100, C(0x2a8aa0), 1, top_right);
-  int rssi = WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : -100; int q = constrain((rssi + 95) * 10 / 50, 0, 10);
+  int rssi = simOn ? -55 : WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : -100; int q = constrain((rssi + 95) * 10 / 50, 0, 10);
   px::ptxt(fb, String(rssi) + "dBm", 170, Y + 22, gr, 3);
   fb.fillRect(170, Y + 56, 2, 30, gr); fb.fillRect(170, Y + 56, 6, 2, gr); fb.fillRect(170, Y + 84, 6, 2, gr); fb.fillRect(308, Y + 56, 2, 30, gr); fb.fillRect(304, Y + 56, 6, 2, gr); fb.fillRect(304, Y + 84, 6, 2, gr);
   for (int i = 0; i < 10; i++) { int x = 176 + i * 13; if (i < q) fb.fillRect(x, Y + 60, 10, 22, gr); else fb.drawRect(x, Y + 60, 10, 22, dm); }
-  px::ptxt(fb, "IP " + net::ip, 170, Y + 92, C(0x2a8aa0), 1);
+  px::ptxt(fb, simOn ? String("IP 192.168.0.10") : "IP " + net::ip, 170, Y + 92, C(0x2a8aa0), 1);
   for (int x = 8; x < 312; x += 4) fb.fillRect(x, Y + 112, 2, 2, C(0x1a4a5a));
   auto rowv = [&](int x, int y, const String& k, const String& v, uint16_t vc) { px::ptxt(fb, k, x, y, wh, 2); px::ptxt(fb, v, x + 146, y, vc, 2, top_right); };
   rowv(8, Y + 124, "FPS", String((int)lroundf(fpsNow)), gr);
@@ -243,8 +255,8 @@ static void pgSystem() {
   rowv(166, Y + 150, "PSRAM", String(ESP.getFreePsram() / 1024) + "K", gr);
   fb.fillRect(8, Y + 180, 304, 2, cy);
   uint32_t up = millis() / 1000; px::ptxt(fb, "LIGADO " + String(up / 3600) + ":" + pad2(up / 60 % 60) + ":" + pad2(up % 60), 8, Y + 190, wh, 1);
-  px::ptxt(fb, "FW 1.7.2", 312, Y + 190, wh, 1, top_right);
-  px::ptxt(fb, net::apMode ? String("MODO CONFIGURACAO") : (WiFi.status() == WL_CONNECTED ? String("CONECTADO ") + S.ssid : String("SEM WI-FI")), 8, Y + 202, net::apMode ? C(0xffa81e) : gr, 1);
+  px::ptxt(fb, "FW 1.9.2", 312, Y + 190, wh, 1, top_right);
+  px::ptxt(fb, simOn ? String("MODO SIMULACAO") : net::apMode ? String("MODO CONFIGURACAO") : (WiFi.status() == WL_CONNECTED ? String("CONECTADO ") + S.ssid : String("SEM WI-FI")), 8, Y + 202, net::apMode && !simOn ? C(0xffa81e) : gr, 1);
 }
 static void pgDetails() {   // Detalhes do tempo em pixel: agora, próximas horas, vento, UV, umidade e chuva
   int Y = SB; String city = S.city; city.toUpperCase();
@@ -301,39 +313,52 @@ static void pgAgenda() {   // Agenda em pixel: próximo compromisso, lista de ho
   }
   if (list.empty()) px::ptxt(fb, "SEM EVENTOS", 8, Y + 98, px::uiDim(), 1);
   px::ptxt(fb, "AVISOS", 166, Y + 82, px::uiSub(), 1); px::dots(fb, 206, 312, Y + 85, px::uiLine());
-  for (int k = 0; k < (int)agenda::history.size() && k < 5; k++) {
-    auto& n = agenda::history[k]; int y = Y + 94 + k * 22, si = agenda::srcIndex(n.src);
+  const auto& hist = simOn ? sim::history : agenda::history;
+  for (int k = 0; k < (int)hist.size() && k < 5; k++) {
+    auto& n = hist[k]; int y = Y + 94 + k * 22, si = agenda::srcIndex(n.src);
     px::box(fb, 164, y, 150, 20, n.read ? px::uiBgC() : px::uiPanel(), px::uiLine());
     fb.fillRect(170, y + 7, 6, 6, C(agenda::SRC_COL[si]));
     fb.setFont(&fonts::Font0); px::ptxt(fb, agenda::fit(fb, n.title, 126), 182, y + 6, n.read ? px::uiSub() : px::uiTxt(), 1);
   }
-  if (agenda::history.empty()) px::ptxt(fb, "NENHUM AVISO", 166, Y + 98, px::uiDim(), 1);
+  if (hist.empty()) px::ptxt(fb, "NENHUM AVISO", 166, Y + 98, px::uiDim(), 1);
 }
 static void pgSettings() {
-  int Y = SB; px::uiBg(fb, Y, "", "FW 1.7.2");
+  int Y = SB; px::uiBg(fb, Y, "", "FW 1.9.2");
   String url = net::apMode ? "http://" + net::ip : String("relogio.local");
-  px::ptxt(fb, "PAINEL NO CELULAR OU PC:", 8, Y + 28, px::uiSub(), 1);
-  px::ptxt(fb, url, 8, Y + 40, px::acc(), 2);
-  px::ptxt(fb, net::apMode ? String("REDE ") + AP_NAME + ", SEM SENHA" : "OU " + net::ip, 8, Y + 60, px::uiSub(), 1);
-  fb.setFont(&fonts::Font0); px::ptxt(fb, agenda::fit(fb, "AVISOS: " + net::ntfyStatus, 232), 8, Y + 72, px::uiDim(), 1);
-  fb.setFont(&fonts::Font0); px::ptxt(fb, agenda::fit(fb, "AGENDA: " + net::icsStatus, 232), 8, Y + 82, px::uiDim(), 1);
-  qr(fb, net::apMode ? String(String("WIFI:T:nopass;S:") + AP_NAME + ";;") : String(String("http://") + net::ip + "/"), 256, Y + 26, 56);
+  px::ptxt(fb, "PAINEL NO CELULAR OU PC:", 8, Y + 24, px::uiSub(), 1);
+  px::ptxt(fb, url, 8, Y + 34, px::acc(), 2);
+  px::ptxt(fb, net::apMode ? String("REDE ") + AP_NAME + ", SEM SENHA" : "OU " + net::ip, 8, Y + 52, px::uiSub(), 1);
+  fb.setFont(&fonts::Font0); px::ptxt(fb, agenda::fit(fb, "AVISOS: " + net::ntfyStatus, 232), 8, Y + 63, px::uiDim(), 1);
+  fb.setFont(&fonts::Font0); px::ptxt(fb, agenda::fit(fb, "AGENDA: " + net::icsStatus, 232), 8, Y + 73, px::uiDim(), 1);
+  qr(fb, net::apMode ? String(String("WIFI:T:nopass;S:") + AP_NAME + ";;") : String(String("http://") + net::ip + "/"), 256, Y + 22, 56);
   auto row = [&](int y, const String& label, const String& val, std::function<void()> fn) { String L = label; L.toUpperCase(); px::ptxt(fb, L, 8, y + 6, px::uiTxt(), 1); btn(180, y, 132, 20, val, fn); };
-  row(Y + 96, "Mostrador", faces::NAMES[S.face], []() { S.face = (S.face + 1) % faces::N; scene::dirty = true; saveSettings(); });
-  row(Y + 120, "Cor das telas", px::UIT[constrain(S.uiTheme, 0, px::NUIT - 1)].name, []() { S.uiTheme = (S.uiTheme + 1) % px::NUIT; saveSettings(); });
-  row(Y + 144, "Roupa", S.outfit < 0 || S.outfit >= px::NLOOKS ? String("automatica") : String(px::LOOK_NAMES[S.outfit]), []() { S.outfit = S.outfit + 1 >= px::NLOOKS ? -1 : S.outfit + 1; saveSettings(); });
-  row(Y + 168, "Volume", String(S.volume) + "%", []() { S.volume = S.volume >= 100 ? 0 : S.volume + 25; audio::setVolume(S.volume); audio::sfx("chime"); saveSettings(); });
-  row(Y + 192, "Nao perturbe", S.dnd ? String("ligado") : String("desligado"), []() { S.dnd = !S.dnd; saveSettings(); });
+  row(Y + 84, "Mostrador", faces::NAMES[S.face], []() { S.face = (S.face + 1) % faces::N; scene::dirty = true; saveSettings(); });
+  row(Y + 106, "Cor das telas", px::UIT[constrain(S.uiTheme, 0, px::NUIT - 1)].name, []() { S.uiTheme = (S.uiTheme + 1) % px::NUIT; saveSettings(); });
+  row(Y + 128, "Roupa", S.outfit < 0 || S.outfit >= px::NLOOKS ? String("automatica") : String(px::LOOK_NAMES[S.outfit]), []() { S.outfit = S.outfit + 1 >= px::NLOOKS ? -1 : S.outfit + 1; saveSettings(); });
+  row(Y + 150, "Volume", String(S.volume) + "%", []() { S.volume = S.volume >= 100 ? 0 : S.volume + 25; audio::setVolume(S.volume); audio::sfx("chime"); saveSettings(); });
+  row(Y + 172, "Nao perturbe", S.dnd ? String("ligado") : String("desligado"), []() { S.dnd = !S.dnd; saveSettings(); });
+  px::ptxt(fb, "MODO SIMULACAO", 8, Y + 200, px::uiTxt(), 1); btn(180, Y + 194, 132, 20, "iniciar", []() { sim::start(); }, true);
 }
 static void drawPage(int p) {
   if (net::apMode && !timeOk && p == 1) { pgSetupUrl(); return; }
   switch (p) {
     case 0: pgClock(); break; case 1: pgWeather(); break; case 2: pgDetails(); break; case 3: pg::focus(fb, SB); break;
     case 4: pg::timer(fb, SB); break; case 5: pg::stopwatch(fb, SB); break; case 6: pgAgenda(); break;
-    case 7: pg::world(fb, SB); break; case 8: pg::calendar(fb, SB); break; case 9: pg::breathe(fb, SB); break; case 10: pg::jogo(fb, SB); break; case 11: pg::musica(fb, SB); break; case 12: pgSystem(); break; default: pgSettings();
+    case 7: pg::world(fb, SB); break; case 8: pg::calendar(fb, SB); break; case 9: pg::breathe(fb, SB); break; case 10: pg::musica(fb, SB); break; case 11: pgSystem(); break; default: pgSettings();
   }
 }
 
+// Bateria na tela principal, à esquerda do Wi-Fi: porcentagem e desenho (vermelho com 15% ou menos)
+static void drawBattery(uint16_t on, uint16_t dim, uint16_t tx) {
+  bool low = bat::pct >= 0 && bat::pct <= 15; bool ch = bat::pct >= 0 && bat::chg.on; uint16_t c = ch ? C(0x2ee87a) : low ? C(0xff4d5e) : on;
+  fb.drawRect(268, 7, 20, 11, bat::pct < 0 ? dim : c); fb.fillRect(288, 10, 2, 5, bat::pct < 0 ? dim : c);
+  if (bat::pct > 0) fb.fillRect(270, 9, max(1, (bat::pct * 16 + 50) / 100), 7, c);
+  px::ptxt(fb, bat::pct < 0 ? String("--") : String(bat::pct) + "%", 266, 9, low || ch ? c : tx, 1, top_right);
+  if (ch) {   // raio por cima do desenho, com contorno escuro para destacar
+    static const uint8_t RAIO[13] = { 0x06, 0x06, 0x0C, 0x0C, 0x18, 0x3F, 0x3F, 0x06, 0x0C, 0x0C, 0x18, 0x18, 0x10 };
+    for (int k = 0; k < 2; k++) for (int y = 0; y < 13; y++) for (int x = 0; x < 6; x++) if (RAIO[y] >> (5 - x) & 1) { if (k) fb.drawPixel(275 + x, 6 + y, 0xFFFF); else fb.fillRect(274 + x, 5 + y, 3, 3, C(0x0a1424)); }
+  }
+}
 static void drawStatus() {   // barra de cima no jeito do Sulphon: nome da tela, pontinhos, avisos, Wi-Fi e hora
   bool clk = page == 0 && S.face == 0 && timeOk, pxl = clk || page != 0; px::Pal pp = px::pal();
   if (pxl) fb.fillRect(0, 0, SW, SB, clk ? (pp.day ? C(0x14223a) : 0x0000) : px::uiBgC()); else { fb.fillRect(0, 0, SW, SB, mix565(P.bgTop, 0x0000, 0.45f)); fb.drawFastHLine(0, SB - 1, SW, mix565(P.pri, P.bgTop, 0.8f)); }
@@ -348,8 +373,9 @@ static void drawStatus() {   // barra de cima no jeito do Sulphon: nome da tela,
   else if (agenda::quiet()) { fb.fillCircle(bx, 12, 5, P.dim); fb.fillCircle(bx + 2, 10, 4, mix565(P.bgTop, 0x0000, 0.45f)); }
   int h = S.h24 ? NOW.tm_hour : (NOW.tm_hour % 12 ? NOW.tm_hour % 12 : 12);
   if (page != 0) { String hh = timeOk ? pad2(h) + ":" + pad2(NOW.tm_min) : String("--:--"); if (pxl) px::ptxt(fb, hh, 288, 5, px::uiTxt(), 2, top_right); else txt(fb, hh, 286, 8, P.txt, 0, top_right, false); }
-  int bars = WiFi.status() == WL_CONNECTED ? (WiFi.RSSI() > -60 ? 3 : WiFi.RSSI() > -72 ? 2 : 1) : 0;
-  if (net::apMode) { fb.drawRect(294, 6, 20, 12, P.acc); txt(fb, "AP", 304, 8, P.acc, 0, top_center, false); }
+  if (page == 0) drawBattery(pxl ? pp.mid : P.pri, pxl ? px::uiDim() : P.dim, pxl ? pp.text : P.txt);
+  int bars = simOn ? 3 : WiFi.status() == WL_CONNECTED ? (WiFi.RSSI() > -60 ? 3 : WiFi.RSSI() > -72 ? 2 : 1) : 0;
+  if (net::apMode && !simOn) { fb.drawRect(294, 6, 20, 12, P.acc); txt(fb, "AP", 304, 8, P.acc, 0, top_center, false); }
   else for (int i = 0; i < 3; i++) fb.fillRect(296 + i * 6, 16 - i * 4, 4, 3 + i * 4, i < bars ? (pxl ? (clk ? pp.mid : px::acc()) : P.pri) : (pxl ? px::uiDim() : P.dim));
 }
 
@@ -379,7 +405,7 @@ static void applyPanel() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println("\n[relogio] Relogio Construtor 1.7.2");
+  Serial.println("\n[relogio] Relogio Construtor 1.9.2");
   loadSettings(); applyTheme();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, 400000);
   pinMode(PIN_TP_RST, OUTPUT); digitalWrite(PIN_TP_RST, LOW); delay(10); digitalWrite(PIN_TP_RST, HIGH); delay(60);
@@ -404,12 +430,15 @@ void setup() {
   net::begin();
   audio::sfx("yay");
   if (!S.tpCal) startCalib();   // primeira vez: calibra o toque
+  if (sim::saved()) sim::start();   // estava em simulação quando a energia caiu: continua
 }
 
 void loop() {
   static uint32_t last = millis();
   uint32_t nowMs = millis(); float dt = min(0.05f, (nowMs - last) / 1000.0f); last = nowMs;
   updateNow();
+  if (simOn && calStep < 0) sim::tick();
+  bat::update();
   net::loop();
   // Botão BOOT segurado por 1 s ou pedido do painel: calibrar o toque
   static uint32_t bootDown = 0;
@@ -419,14 +448,15 @@ void loop() {
   // Toque
   static bool wasDown = false; int tx = 0, ty = 0;
   bool down = readTouch(tx, ty);
-  if (down && !wasDown) onPointer(0, tx, ty); else if (down) onPointer(1, tx, ty); else if (wasDown) onPointer(2, ptr.x, ptr.y);
+  if (simOn) sim::touch(down);
+  else if (down && !wasDown) onPointer(0, tx, ty); else if (down) onPointer(1, tx, ty); else if (wasDown) onPointer(2, ptr.x, ptr.y);
   wasDown = down;
   // Palmas
   int claps = audio::takeClaps();
-  if (claps) { if (agenda::alarmOn) agenda::stopAlarm(); else if (agenda::showing) agenda::dismiss(); else if (page == 0) B.onClap(claps); }
+  if (claps && !simOn) { if (agenda::alarmOn) agenda::stopAlarm(); else if (agenda::showing) agenda::dismiss(); else if (page == 0) B.onClap(claps); }
   // Sopro no microfone: som forte e contínuo (palma é curta) vira rajada de vento
   { static float blowT = 0; static uint32_t blowAt = 0;
-    if (audio::level > 0.22f && audio::nNotes == 0) blowT += dt; else blowT = max(0.0f, blowT - dt * 2);
+    if (audio::level > 0.22f && audio::nNotes == 0 && !simOn) blowT += dt; else blowT = max(0.0f, blowT - dt * 2);
     if (blowT > 0.6f && millis() - blowAt > 4000) { blowAt = millis(); blowT = 0; scene::gustBoost = 40; if (page == 0) B.onBlow(); } }
   // Lógica
   pg::update(dt);
@@ -442,8 +472,10 @@ void loop() {
   buttons.clear();
   drawPage(page);
   drawStatus();
+  gaveta::draw(fb, dt);
   px::banner(fb);
   px::alarm(fb);
+  if (simOn) sim::hint(fb);
   pushFrame();
   { static uint32_t fT = 0, fN = 0, hT = 0; fN++; if (nowMs - fT >= 1000) { fpsNow = fN * 1000.0f / (nowMs - fT); fN = 0; fT = nowMs; }
     if (nowMs - hT >= 60000 || hT == 0) { hT = nowMs | 1; rssiHist[nHist % 48] = WiFi.status() == WL_CONNECTED ? (int8_t)WiFi.RSSI() : -100; nHist++; } }

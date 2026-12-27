@@ -49,11 +49,11 @@ static void notify(const String& src, const String& title, const String& msg, ui
   xSemaphoreTake(lock, portMAX_DELAY);
   Notif n = { src, title, msg, from, prio, (uint32_t)time(nullptr), false };
   history.insert(history.begin(), n); if (history.size() > 20) history.pop_back();
-  queue.push_back(n);
+  if (!simOn) queue.push_back(n);   // na simulação o aviso só entra no histórico
   xSemaphoreGive(lock);
 }
-static int unread() { int u = 0; for (auto& n : history) if (!n.read) u++; return u; }
-static bool quiet() { if (!S.dnd) return false; int h = NOW.tm_hour; return S.dndFrom > S.dndTo ? (h >= S.dndFrom || h < S.dndTo) : (h >= S.dndFrom && h < S.dndTo); }
+static int unread() { if (simOn) return 0; int u = 0; for (auto& n : history) if (!n.read) u++; return u; }
+static bool quiet() { if (!S.dnd || simOn) return false; int h = NOW.tm_hour; return S.dndFrom > S.dndTo ? (h >= S.dndFrom || h < S.dndTo) : (h >= S.dndFrom && h < S.dndTo); }
 static int srcIndex(const String& s) { if (s == "email") return 1; if (s == "whatsapp") return 2; if (s == "agenda") return 3; if (s == "chat") return 4; if (s == "alarme") return 5; if (s == "teams") return 6; if (s == "spotify") return 7; return 0; }
 static const uint32_t SRC_COL[] = { 0xb58cff, 0x4f8cff, 0x25d366, 0xffb020, 0xe8508a, 0xff5a5a, 0x7b83eb, 0x1ed760 };
 static const char* SRC_NAME[] = { "Aviso", "E-mail", "WhatsApp", "Agenda", "Mensagem", "Alarme", "Teams", "Spotify" };
@@ -79,12 +79,17 @@ static void dismiss() {
   for (auto& n : history) if (n.at == cur.at && n.title == cur.title) n.read = true;
   showing = false; audio::sfx("tap");
 }
-static void ring(const String& label) { alarmOn = true; alarmT = 0; beepT = 0; alarmLabel = label; }
+static void ring(const String& label) { if (simOn) { notify("alarme", label, "tocou durante a simulacao"); return; } alarmOn = true; alarmT = 0; beepT = 0; alarmLabel = label; }
 static void stopAlarm() { if (alarmOn) { alarmOn = false; audio::sfx("yay"); } }
 
 // Ocorrências de hoje, ordenadas: (minuto, evento)
 static std::vector<std::pair<int, Ev>> today() {
   std::vector<std::pair<int, Ev>> out; uint32_t dk = ymd(NOW);
+  if (simOn) {   // agenda de exemplo: quem olha a amostra não vê os compromissos da pessoa
+    static const struct { const char* t; uint16_t m; bool a, c; } EX[] = { { "Cafe da manha", 450, false, false }, { "Reuniao", 630, false, true }, { "Almoco", 720, false, false }, { "Buscar encomenda", 930, false, false }, { "Academia", 1080, true, false } };
+    for (auto& e : EX) out.push_back({ e.m, Ev{ e.t, e.m, 0, dk, 10, e.a, e.c } });
+    return out;
+  }
   for (auto& e : events) if (e.days ? (e.days >> NOW.tm_wday) & 1 : e.date == dk) out.push_back({ e.min, e });
   for (auto& e : cal) if (e.date == dk) out.push_back({ e.min, e });
   std::sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.first < b.first; });
@@ -94,7 +99,7 @@ static std::vector<std::pair<int, Ev>> today() {
 // Chamado a cada quadro. onNew(src) é avisado quando um cartão novo aparece (para o operário).
 template <typename F> void update(float dt, F onNew) {
   int mk = NOW.tm_hour * 60 + NOW.tm_min;
-  if (timeOk && mk != lastMin) {
+  if (timeOk && !simOn && mk != lastMin) {
     lastMin = mk; String dk = String(ymd(NOW));
     if (fired.size() > 200) fired.clear();
     for (auto& o : today()) {
@@ -109,7 +114,7 @@ template <typename F> void update(float dt, F onNew) {
     }
   }
   if (alarmOn) { alarmT += dt; beepT -= dt; if (beepT <= 0) { beepT = 1.1f; audio::alarmBeep(min(1.0f, alarmT / 12)); } if (alarmT > 120) stopAlarm(); }
-  if (!showing && !alarmOn && lock) {
+  if (!simOn && !showing && !alarmOn && lock) {
     xSemaphoreTake(lock, portMAX_DELAY);
     if (!queue.empty()) { cur = queue.front(); queue.erase(queue.begin()); showing = true; curT = 0; curLife = cur.prio >= 5 ? 1e9 : cur.prio >= 4 ? 14 : 9; repT = 8; }
     xSemaphoreGive(lock);

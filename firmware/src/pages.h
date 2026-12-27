@@ -88,7 +88,7 @@ static void timer(LGFX_Sprite& s, int Y) {
   px::seg7(s, mmss((long)ceilf(timerLeft)), 160, Y + 36, 40, 76, 2, px::acc(), px::accOff(), px::accHi(), top_center);
   float f = timerSet > 0 ? 1 - timerLeft / timerSet : 0;   // progresso em blocos
   for (int i = 0; i < 29; i++) s.fillRect(15 + i * 10, Y + 126, 8, 8, i < (int)(f * 29 + 0.001f) ? px::acc() : px::accOff());
-  if (timerRun) { time_t e = time(nullptr) + (time_t)timerLeft; struct tm t; localtime_r(&e, &t); px::ptxt(s, "TERMINA " + pad2(t.tm_hour) + ":" + pad2(t.tm_min), 160, Y + 146, px::uiSub(), 2, top_center); }
+  if (timerRun) { time_t e = nowT() + (time_t)timerLeft; struct tm t; localtime_r(&e, &t); px::ptxt(s, "TERMINA " + pad2(t.tm_hour) + ":" + pad2(t.tm_min), 160, Y + 146, px::uiSub(), 2, top_center); }
   else px::ptxt(s, "+1 / +5 MIN E INICIAR", 160, Y + 150, px::uiDim(), 1, top_center);
   auto add = [](float m) { if (timerRun) return; timerSet = timerLeft = min(99.0f * 60, (timerLeft <= 0 ? 0 : timerLeft) + m * 60); };
   btn(8, Y + 178, 70, 30, "+1 min", [add]() { add(1); });
@@ -124,7 +124,7 @@ static struct tm cityT[3]; static uint32_t cityAt = 0;
 static void world(LGFX_Sprite& s, int Y) {
   px::uiBg(s, Y, "", "3 CIDADES");
   if (millis() - cityAt > 1000) {
-    cityAt = millis(); time_t now = time(nullptr);
+    cityAt = millis(); time_t now = nowT();
     for (int i = 0; i < 3; i++) { setenv("TZ", CITIES[i].tz, 1); tzset(); localtime_r(&now, &cityT[i]); }
     setenv("TZ", S.tz.c_str(), 1); tzset();
   }
@@ -184,56 +184,6 @@ static void breathe(LGFX_Sprite& s, int Y) {
   px::ptxt(s, String(4 - (int)(ph * 4)), 306, Y + 180, px::acc(), 3, top_right);
 }
 
-
-// ─── Jogo: Pula-pedra ─ toque na tela para o bonequinho pular pedras, caixas e barras ───
-static bool jgRun = false, jgOver = false; static float jgY = 0, jgVy = 0, jgSpd = 120, jgT = 0; static int jgScore = 0, jgBest = 0;
-struct JgOb { float x; int kind; bool passed; }; static JgOb jgOb[3] = { { 400, 0, false }, { 560, 1, false }, { 720, 2, false } }; static uint32_t jgLast = 0;
-static void jgStart() { jgRun = true; jgOver = false; jgY = 0; jgVy = 0; jgSpd = 120; jgScore = 0; jgT = 0; for (int i = 0; i < 3; i++) jgOb[i] = { 360.0f + i * 160 + rnd(0, 60), (int)rnd(0, 2.99f), false }; }
-static void jogo(LGFX_Sprite& s, int Y) {
-  uint32_t now = millis(); float dt = jgLast ? min(0.05f, (now - jgLast) / 1000.0f) : 0; jgLast = now;
-  px::Pal p = px::pal(); px::drawBack(s, Y, p);
-  { int by = Y + px::BAR_Y; s.fillRect(0, by, SW, SH - by, C(0x14223a)); s.fillRect(0, by, SW, 2, C(0x0a1424));
-    px::ptxt(s, "RECORDE " + String(jgBest), 8, by + 6, C(0xfff0c0), 2); px::ptxt(s, "TOQUE = PULO", 312, by + 9, C(0x8a98ac), 1, top_right); }
-  const int GYc = (int)bld::GY, X = 64;
-  if (jgRun) {
-    jgT += dt; jgSpd = min(260.0f, 120.0f + jgScore * 4);
-    jgVy += 1500 * dt; jgY += jgVy * dt; if (jgY > 0) { jgY = 0; jgVy = 0; }
-    for (auto& o : jgOb) {
-      o.x -= jgSpd * dt;
-      if (!o.passed && o.x < X - 14) { o.passed = true; jgScore++; audio::tone(660 + jgScore * 10, 0.05f, 0.3f); }
-      if (o.x < -30) { float mx = 0; for (auto& q : jgOb) mx = max(mx, q.x); o = { max(340.0f, mx + rnd(120, 230)), (int)rnd(0, 2.99f), false }; }
-      int w = o.kind == 0 ? 10 : o.kind == 1 ? 16 : 26, h = o.kind == 0 ? 8 : o.kind == 1 ? 16 : 8;
-      if (o.x < X + 6 && o.x + w > X - 6 && -jgY < h - 2) { jgRun = false; jgOver = true; if (jgScore > jgBest) jgBest = jgScore; audio::sfx("oops"); }
-    }
-  }
-  for (auto& o : jgOb) {
-    int x = (int)o.x / 2 * 2, gy = Y + GYc;
-    if (o.kind == 0) { s.fillRect(x, gy - 8, 10, 8, C(0x1a1420)); s.fillRect(x + 2, gy - 6, 6, 6, C(0x8a8a92)); s.fillRect(x + 2, gy - 6, 2, 2, C(0xc0c0c8)); }
-    else if (o.kind == 1) { s.fillRect(x, gy - 16, 16, 16, C(0x3a2412)); s.fillRect(x + 2, gy - 14, 12, 12, C(0x9a6a3a)); s.fillRect(x + 2, gy - 9, 12, 2, C(0x6b4320)); }
-    else { px::hexBar(s, x + 13, gy - 5, 26, false, 2, C(0x3a2206)); px::hexBar(s, x + 13, gy - 5, 22, false, 1, p.day ? C(0xffbe1e) : p.mid); }
-  }
-  // bonequinho correndo
-  px::lookNow = 0; uint16_t ov = C(px::LOOKS[0].legs), sh = px::pc('o'), sk = px::pc('s');
-  int hipY = Y + GYc - 12 + (int)jgY / 2 * 2; float ph = jgT * 14; bool up = jgY < -1;
-  for (int pass = 0; pass < 2; pass++) for (int i = 0; i < 2; i++) {
-    float q = ph + i * 3.14159f; int fx = up ? X - 2 + i * 6 : X + (int)(sinf(q) * 5), fy = up ? hipY + 8 : Y + GYc - 2 - (int)(max(0.0f, cosf(q)) * 3);
-    px::limb(s, X + (i ? 2 : -2), hipY, fx, fy, 4, ov, pass == 0);
-    if (pass) { s.fillRect(fx / 2 * 2 - 2, fy / 2 * 2 - 1, 8, 5, C(0x1a1420)); s.fillRect(fx / 2 * 2 - 1, fy / 2 * 2, 6, 3, C(0x6b4320)); }
-  }
-  px::sprite(s, X, hipY, 1, false, false);
-  int shY = hipY - 9, sw = up ? -8 : (int)(sinf(ph) * 4);
-  for (int pass = 0; pass < 2; pass++) { px::limb(s, X - 4, shY, X - 6 + sw, shY + (up ? -6 : 9), 4, sh, pass == 0); px::limb(s, X + 4, shY, X + 6 - sw, shY + (up ? -6 : 9), 4, sh, pass == 0); }
-  // placar e mensagens
-  px::box(s, 236, Y + 4, 80, 22, C(0x14223a), C(0x0a1424)); px::ptxt(s, String(jgScore), 308, Y + 8, 0xFFFF, 2, top_right); px::ptxt(s, "PTS", 242, Y + 12, C(0x8a98ac), 1);
-  if (!jgRun) {
-    px::box(s, 60, Y + 50, 200, 76, C(0x14223a), px::acc());
-    px::ptxt(s, jgOver ? "FIM!" : "PULA-PEDRA", 160, Y + 60, px::acc(), 2, top_center);
-    px::ptxt(s, jgOver ? String(jgScore) + " PONTOS  RECORDE " + String(jgBest) : String("PULE PEDRAS E CAIXAS"), 160, Y + 84, 0xFFFF, 1, top_center);
-    px::ptxt(s, "TOQUE PARA JOGAR", 160, Y + 104, ((now / 500) % 2) ? 0xFFFF : C(0x8a98ac), 1, top_center);
-  }
-  buttons.push_back({ 0, Y, SW, CH, []() { if (!jgRun) jgStart(); else if (jgY >= 0) { jgVy = -470; audio::sfx("jump"); } } });
-}
-
 // ─── Música (Spotify) ────────────────────────────────────────────────────
 static float vinylA = 0; static uint32_t vinylLast = 0;
 static void marquee(LGFX_Sprite& s, String t, int x, int y, int w, uint16_t c, int size) {
@@ -243,11 +193,13 @@ static void marquee(LGFX_Sprite& s, String t, int x, int y, int w, uint16_t c, i
   else { int off = (int)((millis() / (size > 1 ? 30 : 45)) % (tw + 40)); px::ptxt(s, t, x - off, y, c, size); px::ptxt(s, t, x - off + tw + 40, y, c, size); }
   s.clearClipRect();
 }
+static VolCtl volMusica({ 12, SB + 166, 40, 32 }, { 268, SB + 166, 40, 32 }, { 60, SB + 166, 180, 32 }, 20, 6);
+static bool musicaOn() { return page == 10 && S.spRef.length() && !simOn; }
 static void musica(LGFX_Sprite& s, int Y) {
-  spot::Now n = spot::snap();
+  spot::Now n = spot::view();
   px::uiBg(s, Y, "", n.ok ? (n.playing ? "TOCANDO" : "PAUSADO") : "SPOTIFY");
   uint16_t g = C(0x1ed760);
-  if (!S.spRef.length()) {   // ainda não conectado: passo a passo curto
+  if (!S.spRef.length() && !simOn) {   // ainda não conectado: passo a passo curto
     px::box(s, 10, Y + 24, 300, 150, px::uiPanel(), px::uiLine());
     px::ptxt(s, "CONECTE O SPOTIFY", 160, Y + 38, g, 2, top_center);
     px::ptxt(s, "1. Abra o painel no navegador:", 22, Y + 68, px::uiTxt(), 1);
@@ -260,7 +212,7 @@ static void musica(LGFX_Sprite& s, int Y) {
   }
   // disco girando
   uint32_t now = millis(); if (vinylLast && n.playing) vinylA += (now - vinylLast) * 0.0035f; vinylLast = now;
-  int cx = 52, cy = Y + 66;
+  int cx = 52, cy = Y + 58;
   s.fillCircle(cx, cy, 38, C(0x101014)); s.drawCircle(cx, cy, 38, px::uiLine());
   for (int r = 18; r < 36; r += 6) s.drawCircle(cx, cy, r, C(0x26262c));
   for (int k = 0; k < 2; k++) { float a = vinylA + k * 3.1416f; s.drawLine(cx + cosf(a) * 20, cy + sinf(a) * 20, cx + cosf(a) * 34, cy + sinf(a) * 34, C(0x4a4a56)); }
@@ -271,21 +223,24 @@ static void musica(LGFX_Sprite& s, int Y) {
   int tx = 104, tw = 206;
   if (n.title.length()) {
     String T = n.title; T.toUpperCase();
-    marquee(s, T, tx, Y + 34, tw, px::uiTxt(), 2);
-    marquee(s, n.artist, tx, Y + 60, tw, g, 1);
-    if (n.album.length()) marquee(s, n.album, tx, Y + 76, tw, px::uiSub(), 1);
-    if (n.episode) px::ptxt(s, "PODCAST", tx, Y + 92, px::uiDim(), 1);
-  } else px::ptxt(s, "NADA TOCANDO", tx, Y + 40, px::uiSub(), 2);
+    marquee(s, T, tx, Y + 26, tw, px::uiTxt(), 2);
+    marquee(s, n.artist, tx, Y + 52, tw, g, 1);
+    if (n.album.length()) marquee(s, n.album, tx, Y + 68, tw, px::uiSub(), 1);
+    if (n.episode) px::ptxt(s, "PODCAST", tx, Y + 84, px::uiDim(), 1);
+  } else px::ptxt(s, "NADA TOCANDO", tx, Y + 32, px::uiSub(), 2);
   // barra de progresso
   uint32_t pr = spot::progress(n);
-  int by = Y + 116; s.fillRect(12, by, 296, 6, px::uiLine());
+  int by = Y + 104; s.fillRect(12, by, 296, 6, px::uiLine());
   if (n.dur) s.fillRect(12, by, (int)(296.0f * pr / n.dur) / 2 * 2, 6, g);
   px::ptxt(s, px::mmssMs(pr), 12, by + 10, px::uiSub(), 1); px::ptxt(s, px::mmssMs(n.dur), 308, by + 10, px::uiSub(), 1, top_right);
   // controles (precisa de Premium)
-  btn(40, Y + 146, 68, 36, "|<", []() { spot::cmd(3); });
-  btn(126, Y + 146, 68, 36, n.playing ? "||" : ">", []() { spot::cmd(1); }, true);
-  btn(212, Y + 146, 68, 36, ">|", []() { spot::cmd(2); });
-  px::ptxt(s, ascii(spot::status).substring(0, 50), 160, Y + 194, px::uiDim(), 1, top_center);
+  btn(40, Y + 124, 68, 34, "|<", []() { spot::cmd(3); });
+  btn(126, Y + 124, 68, 34, n.playing ? "||" : ">", []() { spot::toggle(); }, true);
+  btn(212, Y + 124, 68, 34, ">|", []() { spot::cmd(2); });
+  // volume do aparelho que está tocando
+  int v = volMusica.shown(); volMusica.draw(s); px::ptxt(s, v >= 0 ? String(v) + "%" : String("--"), 254, Y + 178, v >= 0 ? px::uiTxt() : px::uiDim(), 1, top_center);
+  const char* er = spot::noteNow(); String st = er ? String(er) : simOn ? String("exemplo") : v < 0 && n.dev.length() ? String("Volume so no aparelho") : ascii(spot::status).substring(0, 50);
+  px::ptxt(s, st, 160, Y + 204, er ? C(0xffa81e) : px::uiDim(), 1, top_center);
 }
 
 }  // namespace pg

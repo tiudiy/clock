@@ -76,6 +76,30 @@ class Builder {
   float kiteX = 0, kiteY = 0, kiteT = 0, ballT = 0, climbT = 0; int ballHits = 0, kiteD = -1;
   float thrT = -1, thrX0 = 0, thrY0 = 0, crackX = 0, crackY = 0, crackT = 0, whiteT = 0; uint32_t crackSeed = 1, lastThrow = 0;
 
+  // Modo simulação: a cena arruma o palco e escolhe a brincadeira (simAct; -1 = sorteio normal)
+  int simAct = -1;
+  void stage(float x) {
+    digits(); snap(); built = true; nFly = nLoose = nParts = 0; flash = 0;
+    m = Man(); m.x = x; task = T_NONE; tSlot = -1; idleWait = 0.3f; tT = tPh = 0; acted = false; dropT = 0;
+    pebX = 110; pebY = GY - 2; pebVx = pebVy = 0; pebRest = true; kiteT = 0; thrT = -1; crackT = whiteT = 0;
+    lastMin = NOW.tm_min; fireHour = -1;
+  }
+  void act(int k, float secs) {
+    task = T_IDLE; idle = k; tT = secs; tPh = 0; tX = clampf(m.x + (m.x < 180 ? 1 : -1) * rnd(20, 60), 64, 300);
+    m.sit = 0; kicks = 0; ballT = 0; ballHits = 0; kiteT = 0; kiteD = -1;
+  }
+  // Já começa no meio da ação, sem a caminhada até o lugar (as cenas da simulação são curtas)
+  void ready() {
+    switch (idle) {
+      case I_COFFEE: case I_ICECREAM: case I_BALL: case I_WATER: tPh = 1; break;
+      case I_LUNCH: case I_PAPER: case I_GUITAR: case I_STARS: tPh = 1; m.sit = 1; break;
+      case I_THROW: tPh = 1; tT = 1.2f; break;
+      case I_KITE: case I_PERCH:
+        for (int d = 3; d >= 0; d--) if (slots[d * 7] && (kiteD < 0 || d == 1)) kiteD = d;
+        if (kiteD >= 0) { m.x = DX[kiteD] + DW / 2; m.y = TOP - 1; m.sit = 1; tPh = 3; kiteT = 1; }
+        break;
+    }
+  }
   void digits() {
     int h = NOW.tm_hour; if (!S.h24) h = h % 12 ? h % 12 : 12;
     target[0] = h / 10; target[1] = h % 10; target[2] = NOW.tm_min / 10; target[3] = NOW.tm_min % 10;
@@ -133,6 +157,7 @@ class Builder {
     pickIdle();
   }
   void pickIdle() {
+    if (simAct >= 0) { act(simAct, 9); return; }
     task = T_IDLE; tT = rnd(5, 9); tX = rnd(64, 300); tPh = 0;
     String wx = wxKind(); float h = hourF(); float r = rnd(0, 1);
     bool wet = wx == "rain" || wx == "storm";
@@ -384,7 +409,7 @@ class Builder {
         }
       }
       if (task == T_NONE || (task == T_IDLE && countDiff() > 0) || (task == T_SLEEP && countDiff() > 0)) { if (task == T_SLEEP) m.sleeping = false; if (task == T_IDLE) m.sit = 0; plan(); if (task == T_NONE) runTask(dt); }
-      else if (runTask(dt)) { task = T_NONE; m.moving = false; if (!m.sleeping) idleWait = rnd(0.8f, 2.5f); }
+      else if (runTask(dt)) { task = T_NONE; m.moving = false; if (!m.sleeping) idleWait = simAct >= 0 ? 0.3f : rnd(0.8f, 2.5f); }
     }
     physicsDone:
     if (m.air || m.grabbed) m.moving = false;

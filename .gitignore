@@ -1,0 +1,10 @@
+.pio/
+.vscode/
+build/
+*.p12
+*.pem
+.DS_Store
+__pycache__/
+bin/
+obj/
+pronto/

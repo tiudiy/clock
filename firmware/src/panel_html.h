@@ -72,6 +72,10 @@ code{background:#0006;padding:2px 6px;border-radius:6px;font-size:12px;word-brea
 <label>Cor das telas internas<select id="uiTheme"><option value=0>Automática (segue o relógio)</option><option value=1>Marinho</option><option value=2>Grafite</option><option value=3>Floresta</option><option value=4>Vinho</option><option value=5>Neon</option><option value=6>Céu</option></select></label>
 <label>Formato<select id="h24"><option value=1>24 horas</option><option value=0>12 horas</option></select></label>
 <label>Brilho<input id="bright" type="range" min=10 max=100></label><label>Volume<input id="vol" type="range" min=0 max=100></label></div>
+<div class="sub" style="margin-top:12px">Cor dos segmentos apagados do relógio (a parte do número que não está acesa). Muda na hora, enquanto você escolhe.</div>
+<div class="row"><label>De dia <span id="offDayL"></span><input id="offDay" type="color" style="height:48px;padding:4px" oninput="offSet('offDay')"></label>
+<label>De noite <span id="offNightL"></span><input id="offNight" type="color" style="height:48px;padding:4px" oninput="offSet('offNight')"></label></div>
+<div class="btns"><button onclick="offSet('offDay',1)">Dia: voltar ao padrão</button><button onclick="offSet('offNight',1)">Noite: voltar ao padrão</button></div>
 <label>Recado na tela<input id="msg" maxlength=60 placeholder="Bom dia! Hoje tem live às 20h"></label>
 <div class="row"><label>Buscar cidade<input id="cq" placeholder="ex.: Uberlândia" onkeydown="if(event.key=='Enter')findCity()"></label><button class="btn" onclick="findCity()">Buscar</button></div>
 <div id="cres" class="row"></div>
@@ -110,6 +114,7 @@ function render(){
  $('wifiNow').textContent=t.ap?'Escolha a sua rede na lista e digite a senha.':('Conectado em '+(s.ssid||'?')+'. Para trocar, escolha outra rede.');
  for(const k of['city','lat','lon','ntfy','ics','msg'])if(document.activeElement!==$(k))$(k).value=s[k]??'';
  for(const k of['face','theme','outfit','uiTheme','dndFrom','dndTo','bright','vol'])$(k).value=s[k];
+ if(Date.now()-OFFT>4000)for(const k of['offDay','offNight']){$(k).value=s[k]||s[k+'Def'];$(k+'L').textContent=s[k]?'(personalizada)':'(padrão)'}
  for(const k of['h24','dnd','tpSwap','tpInvX','tpInvY','lcdInv','lcdBgr'])$(k).value=s[k]?1:0;
  $('icsSt').textContent=t.ics;$('ntfySt').textContent=t.ntfy;
  const sp=ST.spotify||{};if(document.activeElement!==$('spId'))$('spId').value=s.spId||'';$('spBan').value=s.spBan?1:0;$('spRedir').textContent=sp.redirect||'';
@@ -135,6 +140,9 @@ function saveWifi(){const ssid=SEL||$('ssid').value.trim();if(!ssid){toast('esco
 scan(0);
 function saveInteg(){post('/api/settings',{ntfy:$('ntfy').value.trim(),ics:$('ics').value.trim()}).then(()=>{toast('salvo');setTimeout(load,1500)})}
 function saveLook(){post('/api/settings',{face:+$('face').value,theme:+$('theme').value,outfit:+$('outfit').value,uiTheme:+$('uiTheme').value,h24:$('h24').value=='1',bright:+$('bright').value,vol:+$('vol').value,msg:$('msg').value,city:$('city').value,lat:parseFloat($('lat').value),lon:parseFloat($('lon').value)}).then(()=>toast('salvo'))}
+let OFFT=0,OFFQ=null;
+function offSet(k,def){OFFT=Date.now();const v=def?'':$(k).value;if(def){$(k).value=ST.s[k+'Def'];toast('padrão')}$(k+'L').textContent=def?'(padrão)':'(personalizada)';
+ clearTimeout(OFFQ);OFFQ=setTimeout(()=>post('/api/settings',{[k]:v}).then(()=>{OFFT=Date.now()}),def?0:150)}
 function saveDnd(){post('/api/settings',{dnd:$('dnd').value=='1',dndFrom:+$('dndFrom').value,dndTo:+$('dndTo').value}).then(()=>toast('salvo'))}
 function play(n){post('/api/settings',{play:n}).then(()=>toast('ok'))}
 function saveAdv(){post('/api/settings',{tpSwap:$('tpSwap').value=='1',tpInvX:$('tpInvX').value=='1',tpInvY:$('tpInvY').value=='1',lcdInv:$('lcdInv').value=='1',lcdBgr:$('lcdBgr').value=='1',wx:$('wx').value}).then(()=>toast('salvo'))}

@@ -14,14 +14,17 @@ static const int BAR_Y = 194;            // barra de baixo (coordenadas da área
 // ─── Paleta dos dígitos pelo tempo ─────────────────────────────────────────
 struct Pal { uint16_t core, mid, edge, glow, dim, dimEdge, text; bool day, halo; };
 static bool dayMode() { return !scene::isNight(); }   // de dia sempre tem céu; o tempo muda a cor do céu
-static bool musicOn() { spot::Now n = spot::snap(); return n.ok && n.playing && n.title.length(); }
+static bool musicOn() { spot::Now n = spot::view(); return n.ok && n.playing && n.title.length(); }
 static String mmssMs(uint32_t ms) { uint32_t s = ms / 1000; return String(s / 60) + ":" + pad2(s % 60); }
 static Pal palRaw(bool day) {
   String k = wxKind(); Pal p;
-  if (day) p = { C(0xfff4c8), C(0xffbe1e), C(0xe88400), C(0x2a1a08), C(0x1c2a48), C(0x0e1628), C(0xfff0c0), true, false };
+  if (day) p = { C(0xfff4c8), C(0xffbe1e), C(0xe88400), C(0x2a1a08), C(OFF_DAY_DEF), C(OFF_DAY_EDGE), C(0xfff0c0), true, false };
   else if (k == "storm") p = { C(0xb8fbff), C(0x5ce4ff), C(0x9a5cff), C(0x2a1250), C(0x1e1632), 0, C(0x8fdcff), false, true };
   else if (k == "snow") p = { C(0xffffff), C(0xa8e6ff), C(0x58c4ee), C(0x0c2c44), C(0x0c1a26), 0, C(0xbfeaff), false, true };
-  else p = { C(0xeaffff), C(0x46e6ff), C(0x18b4dc), C(0x05303a), C(0x0a1d24), 0, C(0x9fe8f4), false, true };
+  else p = { C(0xeaffff), C(0x46e6ff), C(0x18b4dc), C(0x05303a), C(OFF_NIGHT_DEF), 0, C(0x9fe8f4), false, true };
+  // cor escolhida no painel para os segmentos apagados (de dia ganha uma borda um pouco mais escura)
+  int32_t u = day ? S.offDay : S.offNight;
+  if (u >= 0) { p.dim = C((uint32_t)u); if (day) p.dimEdge = mix565(p.dim, 0x0000, 0.25f); }
   return p;
 }
 // Na troca dia/noite as cores dos números se misturam por ~3 s em vez de pular
@@ -29,7 +32,7 @@ static Pal pal() {
   bool d = dayMode(); static bool lastD = d; static uint32_t t0 = 0;
   if (d != lastD) { lastD = d; t0 = millis() | 1; }
   Pal a = palRaw(d); if (!t0) return a;
-  float k = (millis() - t0) / 3000.0f; if (k >= 1) { t0 = 0; return a; }
+  float k = (millis() - t0) / (simOn ? 400.0f : 3000.0f); if (k >= 1) { t0 = 0; return a; }
   Pal b = palRaw(!d);
   a.core = mix565(b.core, a.core, k); a.mid = mix565(b.mid, a.mid, k); a.edge = mix565(b.edge, a.edge, k); a.glow = mix565(b.glow, a.glow, k);
   a.dim = mix565(b.dim, a.dim, k); a.dimEdge = mix565(b.dimEdge, a.dimEdge, k); a.text = mix565(b.text, a.text, k);
@@ -408,6 +411,7 @@ static String condName() {
   if (k == "cloud") return "NUBLADO"; return scene::isNight() ? "LIMPO" : "SOL";
 }
 static String nextAlarm() {
+  if (simOn) return "18:00";
   int nowM = NOW.tm_hour * 60 + NOW.tm_min, best = 1 << 20; String nm;
   for (auto& e : agenda::events) if (e.alarm) { for (int dd = 0; dd < 8; dd++) { int wd = (NOW.tm_wday + dd) % 7; if (e.days ? !((e.days >> wd) & 1) : dd > 0) continue; int m = dd * 1440 + e.min - nowM; if (m > 0 && m < best) { best = m; nm = pad2(e.min / 60) + ":" + pad2(e.min % 60); } } }
   return nm;
@@ -418,7 +422,7 @@ static void bottomBar(LGFX_Sprite& s, int y0, const Pal& p) {
   s.fillRect(0, y, SW, SH - y, bg); s.fillRect(0, y, SW, 2, p.day ? C(0x0a1424) : mix565(p.dim, 0xFFFF, 0.12f));
   pxIcon(s, 14, y + 12, 1, wxKind(), scene::isNight(), bg);
   String t = String(W.temp); ptxt(s, t, 28, y + 6, p.text, 2); int tx = 28 + t.length() * 12; degree(s, tx + 1, y + 6, 1, p.text); ptxt(s, "C " + condName(), tx + 6, y + 6, p.text, 2);
-  spot::Now n = spot::snap();
+  spot::Now n = spot::view();
   if (n.ok && n.playing && n.title.length()) {   // tocando no Spotify: nota e nome da música passando
     int x0 = tx + 18 + 24; if (x0 < 80) x0 = 80;
     s.fillRect(tx + 18, y + 4, SW - tx - 18, 18, bg);   // esconde o nome do tempo, fica só a temperatura

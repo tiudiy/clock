@@ -1,0 +1,32 @@
+# Confere, a cada mudança, se o firmware compila e se o programa de Windows compila e passa no teste.
+name: conferir
+on:
+  push:
+    paths: ["firmware/**", "windows-app/**", ".github/workflows/**"]
+  pull_request:
+    paths: ["firmware/**", "windows-app/**", ".github/workflows/**"]
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install platformio
+      - run: cd firmware && pio run
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Compilar
+        shell: cmd
+        run: windows-app\compilar.bat < nul
+      - name: Testar
+        run: python windows-app/teste.py
+        env: { PYTHONIOENCODING: utf-8 }
+      - uses: actions/upload-artifact@v4
+        with: { name: RelogioAvisos-Windows, path: windows-app/pronto/RelogioAvisos.exe }

@@ -5,6 +5,9 @@
 #include <time.h>
 #include "gfx.h"
 
+// Segmentos apagados dos dígitos: de dia um azul claro e suave, perto do céu, para não brigar com o amarelo
+static const uint32_t OFF_DAY_DEF = 0x5f8fcc, OFF_DAY_EDGE = 0x4b7cba, OFF_NIGHT_DEF = 0x0a1d24;
+
 struct Settings {
   String ssid, pass;
   String city = "Uberlandia";
@@ -27,9 +30,16 @@ struct Settings {
   bool lcdBGR = false;                                 // troca vermelho/azul
   String spId, spSec, spRef;                           // Spotify: app do dono e o acesso autorizado
   bool spBanner = false;                               // aviso na tela quando a música muda
+  int32_t offDay = -1, offNight = -1;                  // cor dos segmentos apagados (RGB); -1 = padrão
 };
 Settings S;
 Preferences prefs;
+// Modo simulação (sim.h): enquanto roda, S.theme/outfit/uiTheme/face mudam sozinhos. Os ajustes da pessoa
+// ficam em simKeep, e é isso que saveSettings() grava e que o painel mostra.
+volatile bool simOn = false;
+struct SimKeep { int theme, outfit, uiTheme, face; } simKeep;
+SimKeep looks() { if (simOn) return simKeep; return { S.theme, S.outfit, S.uiTheme, S.face }; }
+void simStop();
 
 void loadSettings() {
   prefs.begin("relogio", true);
@@ -45,14 +55,16 @@ void loadSettings() {
   S.lcdInvert = prefs.getBool("lcdInvB", false);
   S.lcdBGR = prefs.getBool("lcdBgr", false);
   S.spId = prefs.getString("spId", ""); S.spSec = prefs.getString("spSec", ""); S.spRef = prefs.getString("spRef", ""); S.spBanner = prefs.getBool("spBan", false);
+  S.offDay = prefs.getInt("offDay", -1); S.offNight = prefs.getInt("offNight", -1);
   prefs.end();
 }
 void saveSettings() {
+  SimKeep L = looks();
   prefs.begin("relogio", false);
   prefs.putString("ssid", S.ssid); prefs.putString("pass", S.pass);
   prefs.putString("city", S.city); prefs.putFloat("lat", S.lat); prefs.putFloat("lon", S.lon);
   prefs.putString("tz", S.tz); prefs.putString("ntfy", S.ntfy); prefs.putString("ics", S.ics); prefs.putString("msg", S.msg);
-  prefs.putInt("theme", S.theme); prefs.putInt("ver", 2); prefs.putBool("h24", S.h24); prefs.putInt("outfit", S.outfit); prefs.putInt("face", S.face); prefs.putInt("uiTheme", S.uiTheme);
+  prefs.putInt("theme", L.theme); prefs.putInt("ver", 2); prefs.putBool("h24", S.h24); prefs.putInt("outfit", L.outfit); prefs.putInt("face", L.face); prefs.putInt("uiTheme", L.uiTheme);
   prefs.putBool("dnd", S.dnd); prefs.putInt("dndFrom", S.dndFrom); prefs.putInt("dndTo", S.dndTo);
   prefs.putInt("vol", S.volume); prefs.putInt("bright", S.bright);
   prefs.putBool("tpSwap", S.tpSwap); prefs.putBool("tpInvX", S.tpInvX); prefs.putBool("tpInvY", S.tpInvY);
@@ -60,11 +72,12 @@ void saveSettings() {
   prefs.putBool("lcdInvB", S.lcdInvert);
   prefs.putBool("lcdBgr", S.lcdBGR);
   prefs.putString("spId", S.spId); prefs.putString("spSec", S.spSec); prefs.putString("spRef", S.spRef); prefs.putBool("spBan", S.spBanner);
+  prefs.putInt("offDay", S.offDay); prefs.putInt("offNight", S.offNight);
   prefs.end();
 }
 
 // Clima (Open-Meteo)
-struct Weather { int gust = 0, wdir = 0, pop = 0; float uv = 0, rainDay = 0; int hT[6] = {0}, hP[6] = {0}, hH[6] = {0}; String hK[6]; bool valid = false; int code = 0, cloud = 20; float rainMM = 0; bool fog = false; int temp = 24, feels = 24, hum = 60, wind = 5; String kind = "clear"; float rise = 5.5f, set = 18.7f; int hiT[4] = {0}, loT[4] = {0}; String dk[4]; };
+struct Weather { int gust = 0, wdir = 0, pop = 0; float uv = 0, rainDay = 0; int hT[6] = {0}, hP[6] = {0}, hH[6] = {0}; String hK[6]; bool valid = false; int code = 0, cloud = 20; float rainMM = 0; bool fog = false; String src = "modelo", stn; int obsAge = -1; int temp = 24, feels = 24, hum = 60, wind = 5; String kind = "clear"; float rise = 5.5f, set = 18.7f; int hiT[4] = {0}, loT[4] = {0}; String dk[4]; };
 Weather W;
 int forcePlay = -1;        // pedido de brincadeira pelo painel ou USB: 0 pipa, 1 pedrinha, 2 bola, 3 estrelas, 4 pedra na tela
 String forceWx = "";      // "" = clima real; "rain", "snow"... para testar pelo painel
@@ -81,8 +94,10 @@ void applyTheme() {
 // Hora
 struct tm NOW;
 bool timeOk = false;
+time_t simBase = 0; uint32_t simBaseMs = 0;    // hora inventada da cena, no modo simulação
+time_t nowT() { return simOn ? simBase + (time_t)((millis() - simBaseMs) / 1000) : time(nullptr); }
 void updateNow() {
-  time_t t = time(nullptr);
+  time_t t = nowT();
   localtime_r(&t, &NOW);
   timeOk = NOW.tm_year > 120;
 }
