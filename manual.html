@@ -1,0 +1,581 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html" aria-current="page">Manual</a><a href="montagem.html">Como foi montado</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="manual-do-relógio-construtor">Manual do Relógio Construtor</h1>
+<p>Do zero até o relógio funcionando: o que comprar, como ligar, como gravar, como configurar e como usar. Não precisa saber programar.</p>
+<p>Vale para o firmware <strong>1.9.2</strong>. A versão do seu aparece na tela <strong>Ajustes</strong> do relógio, no canto de cima.</p>
+<p><img loading="lazy" src="docs/telas/grade-telas.png" alt="Todas as telas"></p>
+<h2 id="sumário">Sumário</h2>
+<ol>
+<li><a href="#1-o-que-comprar">O que comprar</a></li>
+<li><a href="#2-como-ligar-as-pe%C3%A7as">Como ligar as peças</a></li>
+<li><a href="#3-gravar-o-programa-no-rel%C3%B3gio">Gravar o programa no relógio</a></li>
+<li><a href="#4-primeira-vez-toque-e-wi-fi">Primeira vez: toque e Wi-Fi</a></li>
+<li><a href="#5-o-painel-de-configura%C3%A7%C3%A3o">O painel de configuração</a></li>
+<li><a href="#6-agenda-lembretes-e-alarmes">Agenda, lembretes e alarmes</a></li>
+<li><a href="#7-avisos-do-computador-windows">Avisos do computador: Windows</a></li>
+<li><a href="#8-avisos-do-computador-mac">Avisos do computador: Mac</a></li>
+<li><a href="#9-avisos-do-celular">Avisos do celular</a></li>
+<li><a href="#10-spotify">Spotify</a></li>
+<li><a href="#11-como-usar-o-rel%C3%B3gio">Como usar o relógio</a></li>
+<li><a href="#12-modo-simula%C3%A7%C3%A3o-para-vitrine">Modo simulação, para vitrine</a></li>
+<li><a href="#13-atualizar-sem-perder-os-ajustes">Atualizar sem perder os ajustes</a></li>
+<li><a href="#14-problemas-comuns">Problemas comuns</a></li>
+<li><a href="#15-para-quem-programa-a-api-do-rel%C3%B3gio">Para quem programa: a API do relógio</a></li>
+</ol>
+<hr>
+<h2 id="1-o-que-comprar">1. O que comprar</h2>
+<p><strong>O mínimo para funcionar</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Qtd</th>
+<th>Peça</th>
+<th>O que conferir na compra</th>
+<th>Preço estimado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Placa <strong>ES3C28P</strong> (2.8inch ESP32-S3 Display)</td>
+<td>Tem que ser <strong>ES3C28P</strong>, com toque. A <strong>ES3N28P</strong> é parecida, mas não tem toque e não serve</td>
+<td>R$ 40 a R$ 120</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Cabo <strong>USB-C de dados</strong></td>
+<td>Alguns cabos só carregam. Precisa ser de dados</td>
+<td>R$ 10 a R$ 20</td>
+</tr>
+</tbody></table></div>
+<p>A placa já traz o processador (ESP32-S3 com 16 MB de memória e 8 MB de PSRAM), a tela de 2,8&quot; e 320×240, o toque, o microfone, o chip de som, o Wi-Fi e o carregador de bateria.</p>
+<p><strong>Recomendado</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Qtd</th>
+<th>Peça</th>
+<th>O que conferir na compra</th>
+<th>Preço estimado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Alto-falante pequeno, 8 Ω, até 1,5 W, com conector <strong>1,25 mm de 2 pinos</strong></td>
+<td>Sem ele o relógio funciona, mas mudo: alarmes só aparecem na tela</td>
+<td>R$ 5 a R$ 15</td>
+</tr>
+</tbody></table></div>
+<p><strong>Opcional, para usar fora da tomada</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Qtd</th>
+<th>Peça</th>
+<th>O que conferir na compra</th>
+<th>Preço estimado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Bateria de lítio de <strong>3,7 V</strong>, 1 célula, com circuito de proteção e conector <strong>1,25 mm de 2 pinos</strong></td>
+<td>A <strong>polaridade</strong> do conector, veja o passo 2</td>
+<td>R$ 20 a R$ 40</td>
+</tr>
+</tbody></table></div>
+<p><strong>Opcional, para montar como o das fotos:</strong> fio de cobre, chave, botão e filamento de LED. A lista e o passo a passo estão em <a href="montagem.html">Como foi montado</a>.</p>
+<blockquote>
+<p>Os preços são estimativas para o Brasil, de dezembro de 2026. Mudam muito com loja, frete e imposto.</p>
+</blockquote>
+<p><strong>O relógio original</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Por trás</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/fotos/frente.jpg" alt="Frente"></td>
+<td><img loading="lazy" src="docs/fotos/tras.jpg" alt="Por trás"></td>
+</tr>
+</tbody></table></div>
+<p>Ele usa a placa ES3C28P e três células de 3,7 V e 1600 mAh em paralelo (cerca de 4800 mAh somados), com um módulo de carga TP4056 que tem o próprio USB-C. Você não precisa copiar isso: uma bateria pronta, com proteção, já resolve. Leia os <a href="montagem.html#antes-de-copiar-cuidado-com-as-c%C3%A9lulas">cuidados com as células</a> antes.</p>
+<p>Dados da placa: <a href="https://www.lcdwiki.com/2.8inch_ESP32-S3_Display">LCDwiki, 2.8inch ESP32-S3 Display</a>.</p>
+<h2 id="2-como-ligar-as-peças">2. Como ligar as peças</h2>
+<p>Não precisa soldar nada. Faça tudo com o <strong>cabo USB desconectado</strong>.</p>
+<ol>
+<li><strong>Alto-falante:</strong> encaixe no conector de 2 pinos marcado para alto-falante (<em>speaker</em>, JP3). A posição dos fios não importa.</li>
+<li><strong>Bateria (se tiver):</strong> encaixe no conector de 2 pinos da bateria (JP1). <strong>Antes, confira a polaridade</strong>: compare o fio vermelho da bateria com o sinal <strong>+</strong> da placa. As fábricas não seguem um padrão, e bateria invertida pode queimar a placa. Na dúvida, meça com um multímetro.</li>
+<li><strong>USB-C:</strong> é por ele que a placa liga, recebe o programa e carrega a bateria.</li>
+</ol>
+<p><strong>Cuidados com bateria de lítio</strong></p>
+<ul>
+<li>Use só bateria de 1 célula (3,7 V). Nunca ligue duas em série nesta placa.</li>
+<li>Não use bateria estufada, amassada ou furada, e não deixe carregando sobre algo que pegue fogo.</li>
+<li><strong>Várias em paralelo:</strong> só junte baterias do mesmo modelo, com a mesma idade e a <strong>mesma tensão</strong> no momento de ligar, cada uma com proteção. Se uma estiver mais cheia que a outra, passa uma corrente alta entre elas. Se você não tem prática, use uma bateria só, maior.</li>
+<li><strong>Carregador externo:</strong> se usar uma plaquinha de carga separada, ligue <strong>um USB de cada vez</strong>, o da placa ou o do carregador, nunca os dois juntos.</li>
+</ul>
+<h2 id="3-gravar-o-programa-no-relógio">3. Gravar o programa no relógio</h2>
+<p>Você precisa fazer isso uma vez. Leva uns 10 minutos, a maior parte baixando ferramentas.</p>
+<h3 id="baixe-o-projeto">Baixe o projeto</h3>
+<p>No computador, <a href="baixar/relogio-construtor.zip">baixe o projeto completo</a> e descompacte.</p>
+<h3 id="jeito-1-pelo-vs-code-windows-mac-e-linux">Jeito 1: pelo VS Code (Windows, Mac e Linux)</h3>
+<ol>
+<li>Instale o <a href="https://code.visualstudio.com/">Visual Studio Code</a>.</li>
+<li>No VS Code, abra <strong>Extensões</strong>, procure <strong>PlatformIO IDE</strong> e instale. Espere terminar e reinicie o VS Code se ele pedir.</li>
+<li><strong>Arquivo › Abrir pasta</strong> e escolha a pasta <strong><code>firmware</code></strong> do projeto (ela, e não a pasta de cima).</li>
+<li>Ligue o relógio no computador com o cabo USB-C.</li>
+<li>Na barra de baixo, clique na seta <strong>→ (Upload)</strong>. Na primeira vez ele baixa as ferramentas sozinho.</li>
+<li>Quando aparecer <strong>SUCCESS</strong>, está gravado. O relógio reinicia e mostra a calibração do toque.</li>
+</ol>
+<h3 id="jeito-2-pelo-terminal">Jeito 2: pelo terminal</h3>
+<p>Precisa do <a href="https://www.python.org/downloads/">Python 3</a>. No Windows, marque <strong>Add Python to PATH</strong> ao instalar.</p>
+<pre><code class="language-bash">pip install platformio
+cd firmware
+pio run -t upload
+</code></pre>
+<p>Se o Windows disser que não conhece <code>pio</code>, use <code>python -m platformio run -t upload</code>.</p>
+<h3 id="se-não-gravar">Se não gravar</h3>
+<ul>
+<li><strong>Não achou a porta:</strong> troque o cabo (precisa ser de dados), tente outra entrada USB e feche programas que usem a porta serial.</li>
+<li><strong>Fica em &quot;Connecting…&quot;:</strong> segure o botão <strong>BOOT</strong> da placa, aperte e solte o <strong>RESET</strong>, solte o BOOT e grave de novo. No fim, aperte RESET.</li>
+<li><strong>Linux, erro de permissão:</strong> <code>sudo usermod -aG dialout $USER</code>, saia da sessão e entre de novo.</li>
+</ul>
+<h2 id="4-primeira-vez-toque-e-wi-fi">4. Primeira vez: toque e Wi-Fi</h2>
+<h3 id="calibrar-o-toque">Calibrar o toque</h3>
+<p>Na primeira vez aparecem três alvos, um de cada vez. Toque no centro de cada um. Isso só acontece uma vez.</p>
+<p>Para refazer: segure o botão <strong>BOOT</strong> por 1 segundo com o relógio ligado, ou use <strong>Avançado › Calibrar o toque na tela</strong> no painel.</p>
+<h3 id="ligar-no-wi-fi">Ligar no Wi-Fi</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>1. O relógio mostra o QR</th>
+<th>2. O painel abre no celular</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/telas/wifi-qr.png" alt="QR do Wi-Fi"></td>
+<td><img loading="lazy" src="docs/telas/painel-wifi.png" alt="Escolha da rede"></td>
+</tr>
+</tbody></table></div>
+<ol>
+<li>Aponte a câmera do celular para o QR. Ele entra na rede <strong>Relogio-Construtor</strong>, que não tem senha.</li>
+<li>O painel costuma abrir sozinho. Se não abrir, deslize a tela do relógio para o lado, aponte para o segundo QR ou digite <code>http://192.168.4.1</code> no navegador.</li>
+<li>Escolha a sua rede, digite a senha e toque em <strong>Conectar</strong>.</li>
+<li>O relógio reinicia. Volte o celular para o seu Wi-Fi.</li>
+</ol>
+<p>O relógio só enxerga redes de <strong>2,4 GHz</strong>. Se a sua rede não aparece na lista, ela pode ser só de 5 GHz.</p>
+<blockquote>
+<p>Se o celular avisar que a rede &quot;não tem internet&quot;, escolha continuar conectado. É normal: ela só serve para configurar.</p>
+</blockquote>
+<p><strong>Sem celular:</strong> no Mac, com o cabo USB, dê dois cliques em <code>firmware/tools/relogio-wifi.command</code>. Em qualquer sistema, abra o monitor serial (<code>pio device monitor</code>) e envie <code>WIFI</code>, um espaço, o nome da rede, um <strong>TAB</strong> e a senha.</p>
+<h2 id="5-o-painel-de-configuração">5. O painel de configuração</h2>
+<p>Com o celular ou o computador <strong>no mesmo Wi-Fi</strong> do relógio, abra:</p>
+<h3 id="httprelogiolocal"><code>http://relogio.local</code></h3>
+<p>Se não abrir, use o número que aparece na tela <strong>Ajustes</strong> do relógio (por exemplo <code>http://192.168.0.50</code>), ou aponte a câmera para o QR dessa tela.</p>
+<h3 id="comece-pela-cidade">Comece pela cidade</h3>
+<p>Em <strong>Aparência</strong>, digite a sua cidade em <strong>Buscar cidade</strong>, toque em <strong>Buscar</strong> e escolha na lista. Isso acerta o clima, o nascer e o pôr do sol.</p>
+<p>O relógio usa o <strong>horário de Brasília</strong>. Quem mora em outro fuso pode mudar pela <a href="#15-para-quem-programa-a-api-do-rel%C3%B3gio">API</a>, no campo <code>tz</code>.</p>
+<p><img loading="lazy" src="docs/telas/painel-aparencia.png" alt="Aparência"></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que muda</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mostrador</td>
+<td>O desenho da hora: Construtor, Grande, Neon, Analógico, Retrô ou Palavras</td>
+</tr>
+<tr>
+<td>Tema dos outros mostradores</td>
+<td>As cores de todos, menos o Construtor</td>
+</tr>
+<tr>
+<td>Roupa do bonequinho</td>
+<td>Automática (segue o tempo e o horário) ou uma fixa</td>
+</tr>
+<tr>
+<td>Cor das telas internas</td>
+<td>As cores das outras 12 telas</td>
+</tr>
+<tr>
+<td>Cor dos segmentos apagados</td>
+<td>A parte do número que não está acesa, de dia e de noite</td>
+</tr>
+<tr>
+<td>Formato, brilho e volume</td>
+<td>12 ou 24 horas, luz da tela e som</td>
+</tr>
+<tr>
+<td>Recado na tela</td>
+<td>Ainda <strong>não aparece</strong> no relógio na versão 1.9.2, mesmo salvando</td>
+</tr>
+</tbody></table></div>
+<p>Toque em <strong>Salvar</strong> no fim.</p>
+<h3 id="não-perturbe-e-ajustes-avançados">Não perturbe e ajustes avançados</h3>
+<p><img loading="lazy" src="docs/telas/painel-avancado.png" alt="Não perturbe e avançado"></p>
+<p>No <strong>Não perturbe</strong>, os avisos chegam sem som no horário escolhido. Alarmes tocam assim mesmo.</p>
+<p>O <strong>Avançado</strong> corrige toque espelhado e cores trocadas, e tem botões para testar climas e brincadeiras.</p>
+<blockquote>
+<p><strong>Segurança:</strong> o painel não tem senha. Qualquer pessoa no seu Wi-Fi consegue abrir, mudar ajustes e ver o endereço da agenda e o tópico de avisos. Use só em rede de confiança e não abra o relógio para a internet no roteador.</p>
+</blockquote>
+<h2 id="6-agenda-lembretes-e-alarmes">6. Agenda, lembretes e alarmes</h2>
+<p><img loading="lazy" src="docs/telas/painel-agenda.png" alt="Agenda no painel"></p>
+<p><strong>No próprio relógio:</strong> no cartão <strong>Agenda do relógio</strong>, escreva o que é, a hora, quanto tempo antes avisar, a repetição e se é <strong>lembrete</strong> (aparece na tela) ou <strong>alarme</strong> (toca). Toque em <strong>Adicionar</strong>.</p>
+<p><strong>Google Agenda</strong></p>
+<ol>
+<li>No computador, abra o Google Agenda e vá em <strong>Configurações</strong>.</li>
+<li>À esquerda, clique na sua agenda e procure <strong>Integrar agenda</strong>.</li>
+<li>Copie o <strong>Endereço secreto no formato iCal</strong>.</li>
+<li>No painel do relógio, cole em <strong>Integrações › Calendário</strong> e toque em <strong>Salvar</strong>.</li>
+</ol>
+<p>Outlook e iCloud também funcionam: publique o calendário e use o link <code>.ics</code>. O relógio lê os próximos 7 dias.</p>
+<blockquote>
+<p>Esse endereço é secreto: quem tiver o link lê a sua agenda. Não publique nem mostre em vídeo.</p>
+</blockquote>
+<p><img loading="lazy" src="docs/telas/alarme.png" alt="Alarme"></p>
+<p>Para parar um alarme, <strong>toque na tela</strong> ou <strong>bata palma</strong>.</p>
+<h2 id="7-avisos-do-computador-windows">7. Avisos do computador: Windows</h2>
+<p>O programa <strong>Relógio Avisos</strong> fica perto do relógio do Windows e repassa para o seu relógio os avisos de WhatsApp, Teams, Outlook e outros. Funciona no Windows 10 e 11.</p>
+<p><img loading="lazy" src="docs/telas/windows-menu.png" alt="Menu do programa no Windows"></p>
+<p>(A aparência das letras pode variar no seu Windows.)</p>
+<h3 id="instalar">Instalar</h3>
+<ol>
+<li>Na pasta <code>windows-app</code>, dê dois cliques em <strong><code>RelogioAvisos.exe</code></strong>. Não tem instalador; se quiser, mova antes o arquivo para uma pasta fixa.</li>
+<li>O Windows pode mostrar <strong>&quot;O Windows protegeu o computador&quot;</strong>, porque o programa não tem assinatura paga. Clique em <strong>Mais informações › Executar assim mesmo</strong>. Se preferir não confiar no arquivo pronto, dê dois cliques em <strong><code>compilar.bat</code></strong>: ele gera o seu a partir do código, com o compilador que já vem no Windows, na pasta <code>pronto</code>.</li>
+<li>Se o Windows perguntar se o programa pode acessar as notificações, responda <strong>Sim</strong>.</li>
+<li>Procure o <strong>ícone amarelo</strong> perto do relógio do Windows. Ele pode estar escondido na setinha <strong>^</strong>.</li>
+<li>Clique com o botão direito e escolha <strong>Enviar aviso de teste</strong>. O aviso tem que aparecer no relógio.</li>
+<li>Marque <strong>Abrir junto com o Windows</strong>.</li>
+</ol>
+<h3 id="o-menu">O menu</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repassar avisos</td>
+<td>Liga e pausa tudo</td>
+</tr>
+<tr>
+<td>Apps</td>
+<td>Escolhe quais apps vão para o relógio. WhatsApp e Teams já vêm ligados. Outros apps entram na lista depois do primeiro aviso deles</td>
+</tr>
+<tr>
+<td>Mostrar o texto da mensagem</td>
+<td>Desligado, aparece só quem mandou</td>
+</tr>
+<tr>
+<td>Ler os avisos por</td>
+<td>De onde o programa lê. Deixe no <strong>Automático</strong></td>
+</tr>
+<tr>
+<td>Configurações do relógio…</td>
+<td>Abre o painel</td>
+</tr>
+<tr>
+<td>Endereço do relógio…</td>
+<td>Troque pelo IP se <code>relogio.local</code> não funcionar</td>
+</tr>
+<tr>
+<td>Diagnóstico…</td>
+<td>Gera um texto que mostra o que está funcionando, sem o conteúdo dos avisos</td>
+</tr>
+</tbody></table></div>
+<h3 id="se-não-chegar-aviso">Se não chegar aviso</h3>
+<ul>
+<li><strong>O aviso aparece no Windows?</strong> O programa só repassa o que o Windows mostra. Ligue as notificações do app em <strong>Configurações › Sistema › Notificações</strong>. Se a janela do WhatsApp estiver aberta na sua frente, ele pode não gerar aviso.</li>
+<li><strong>&quot;Falta permissão para ler os avisos&quot;:</strong> clique em <strong>Liberar a leitura de avisos no Windows…</strong> e ligue o acesso. Se o Relógio Avisos não estiver na lista, escolha <strong>Ler os avisos por › Arquivo de notificações</strong>. Nesse modo ele lê, sem alterar, o arquivo em que o Windows guarda os seus avisos.</li>
+<li><strong>WhatsApp ou Teams no navegador:</strong> o aviso vem em nome do navegador. Espere o primeiro chegar e ligue o navegador em <strong>Apps › Outros que já avisaram</strong>. Assim vão todos os avisos dele.</li>
+<li><strong>&quot;Relógio fora do ar&quot;:</strong> veja <a href="#14-problemas-comuns">Problemas comuns</a>.</li>
+</ul>
+<p>O programa lê os avisos no seu computador e manda direto para o relógio, pela rede de casa. Nada vai para a internet.</p>
+<h2 id="8-avisos-do-computador-mac">8. Avisos do computador: Mac</h2>
+<p>O app <strong>Relógio Avisos</strong> do Mac fica na barra de menus e faz a mesma coisa. Precisa do macOS 13 ou mais novo.</p>
+<ol>
+<li>Abra o Terminal e instale as ferramentas da Apple, se ainda não tiver: <code>xcode-select --install</code>.</li>
+<li>Gere o app:<pre><code class="language-bash">cd mac-app
+zsh criar-certificado.sh   # opcional, só uma vez: mantém as permissões quando você gerar de novo
+zsh build.sh
+</code></pre>
+</li>
+<li>Arraste <code>build/Relógio Avisos.app</code> para <strong>Aplicativos</strong> e abra com o botão direito <strong>› Abrir</strong>.</li>
+<li>Em <strong>Ajustes do Sistema › Privacidade e Segurança</strong>, ligue o Relógio Avisos em <strong>Acesso Total ao Disco</strong> (para ler os avisos) e em <strong>Rede Local</strong> (para falar com o relógio).</li>
+<li>Saia do app pelo menu e abra de novo. Use <strong>Enviar aviso de teste</strong> e marque <strong>Abrir ao iniciar sessão</strong>.</li>
+</ol>
+<p>O menu tem as mesmas opções do Windows: apps, texto da mensagem, endereço e configurações do relógio.</p>
+<h2 id="9-avisos-do-celular">9. Avisos do celular</h2>
+<p>Usa o <a href="https://ntfy.sh">ntfy</a>, um serviço gratuito de avisos.</p>
+<ol>
+<li>No painel, em <strong>Integrações</strong>, invente um <strong>tópico</strong> longo e difícil de adivinhar, como <code>relogio-casa-k39x7q2</code>, e toque em <strong>Salvar</strong>.</li>
+<li>Teste pelo computador: <code>curl -d &quot;Olá, relógio&quot; ntfy.sh/SEU-TOPICO</code></li>
+</ol>
+<blockquote>
+<p>O tópico funciona como senha: quem souber o nome consegue ler e mandar avisos.</p>
+</blockquote>
+<ul>
+<li><strong>Android:</strong> com um app de automação, como o MacroDroid ou o Tasker, crie uma regra: quando chegar notificação do WhatsApp, faça um POST para <code>https://ntfy.sh/SEU-TOPICO</code>, com o texto no corpo e o cabeçalho <code>Tags: whatsapp</code>.</li>
+<li><strong>iPhone:</strong> o iOS não deixa um app ler as notificações de outro. Use o programa do Windows ou do Mac.</li>
+<li><strong>E-mail:</strong> encaminhe para <code>ntfy-SEU-TOPICO@ntfy.sh</code>.</li>
+</ul>
+<p>A etiqueta (<code>Tags</code>) escolhe o ícone: <code>whatsapp</code>, <code>teams</code>, <code>email</code>, <code>chat</code>, <code>agenda</code> ou <code>alarme</code>. Com <code>Priority: 5</code>, o aviso fica na tela até alguém tocar.</p>
+<p><img loading="lazy" src="docs/telas/painel-integracoes.png" alt="Integrações"></p>
+<h2 id="10-spotify">10. Spotify</h2>
+<p>Mostra a música que está tocando em qualquer aparelho seu e controla a reprodução. Precisa de conta <strong>Premium</strong>. O som continua saindo de onde você já ouve, não do relógio.</p>
+<ol>
+<li>Entre em <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a> com a sua conta e clique em <strong>Create app</strong>.</li>
+<li>Dê um nome qualquer. Em <strong>Redirect URI</strong>, coloque exatamente <code>http://127.0.0.1:8888/callback</code>. Marque <strong>Web API</strong> e salve.</li>
+<li>Nas configurações do app, copie o <strong>Client ID</strong> e o <strong>Client Secret</strong>.</li>
+<li>No painel do relógio, cartão <strong>Spotify</strong>, cole os dois e toque em <strong>Salvar</strong>.</li>
+<li>Toque em <strong>Autorizar no Spotify</strong> e aceite. O navegador vai para uma página que <strong>dá erro</strong>. É esperado.</li>
+<li>Copie o <strong>endereço inteiro</strong> dessa página (começa com <code>http://127.0.0.1:8888/callback?code=</code>), cole em <strong>Endereço depois de autorizar</strong> e toque em <strong>Conectar</strong>.</li>
+</ol>
+<p><img loading="lazy" src="docs/telas/painel-spotify.png" alt="Spotify no painel"></p>
+<p>As chaves ficam guardadas só no relógio.</p>
+<h2 id="11-como-usar-o-relógio">11. Como usar o relógio</h2>
+<h3 id="gestos">Gestos</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Gesto</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deslizar para os lados</td>
+<td>Troca de tela</td>
+</tr>
+<tr>
+<td>Deslizar para cima ou para baixo, na tela da hora</td>
+<td>Troca de mostrador</td>
+</tr>
+<tr>
+<td>Tocar num aviso</td>
+<td>Fecha o aviso</td>
+</tr>
+<tr>
+<td>Tocar na tela ou bater palma com o alarme tocando</td>
+<td>Para o alarme</td>
+</tr>
+</tbody></table></div>
+<h3 id="as-13-telas">As 13 telas</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/telas/tela-relogio.png" alt=""><br><strong>Relógio.</strong> Hora, clima, próximo alarme, bateria e Wi-Fi</td>
+<td><img loading="lazy" src="docs/telas/tela-tempo.png" alt=""><br><strong>Tempo.</strong> Agora, sol e os próximos 4 dias</td>
+<td><img loading="lazy" src="docs/telas/tela-detalhes.png" alt=""><br><strong>Detalhes.</strong> Próximas horas, vento, UV, umidade e chuva</td>
+</tr>
+<tr>
+<td><img loading="lazy" src="docs/telas/tela-foco.png" alt=""><br><strong>Foco.</strong> Blocos de 25 minutos, com pausas de 5</td>
+<td><img loading="lazy" src="docs/telas/tela-timer.png" alt=""><br><strong>Timer.</strong> Some 1 ou 5 minutos e inicie</td>
+<td><img loading="lazy" src="docs/telas/tela-cronometro.png" alt=""><br><strong>Cronômetro.</strong> Com as últimas voltas</td>
+</tr>
+<tr>
+<td><img loading="lazy" src="docs/telas/tela-agenda.png" alt=""><br><strong>Agenda.</strong> Próximo compromisso, o dia e os últimos avisos</td>
+<td><img loading="lazy" src="docs/telas/tela-mundo.png" alt=""><br><strong>Mundo.</strong> Lisboa, Nova York e Tóquio</td>
+<td><img loading="lazy" src="docs/telas/tela-calendario.png" alt=""><br><strong>Calendário.</strong> As setas mudam o mês</td>
+</tr>
+<tr>
+<td><img loading="lazy" src="docs/telas/tela-respirar.png" alt=""><br><strong>Respirar.</strong> Exercício guiado, 4 segundos por fase</td>
+<td><img loading="lazy" src="docs/telas/tela-musica.png" alt=""><br><strong>Música.</strong> Spotify, com volume</td>
+<td><img loading="lazy" src="docs/telas/tela-sistema.png" alt=""><br><strong>Sistema.</strong> Sinal do Wi-Fi e estado da placa</td>
+</tr>
+<tr>
+<td><img loading="lazy" src="docs/telas/tela-ajustes.png" alt=""><br><strong>Ajustes.</strong> Endereço do painel e opções rápidas</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h3 id="mostradores">Mostradores</h3>
+<p><img loading="lazy" src="docs/telas/grade-mostradores.png" alt="Mostradores"></p>
+<h3 id="o-operário">O operário</h3>
+<p>A cada minuto ele troca as barras que mudaram. No resto do tempo, vive a rotina do dia: café de manhã, marmita no almoço, violão à noite e cama às 22h30. As roupas e o cenário seguem o clima de verdade.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Você faz</th>
+<th>Ele faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Toca nele</td>
+<td>Acena e solta corações</td>
+</tr>
+<tr>
+<td>Arrasta e solta</td>
+<td>Voa e cai</td>
+</tr>
+<tr>
+<td>Toca numa barra do número</td>
+<td>A barra cai e ele conserta</td>
+</tr>
+<tr>
+<td>Toca no céu</td>
+<td>Solta fogos</td>
+</tr>
+<tr>
+<td>Bate uma palma</td>
+<td>Leva um susto e pula</td>
+</tr>
+<tr>
+<td>Bate duas palmas</td>
+<td>Acena</td>
+</tr>
+<tr>
+<td>Sopra no microfone</td>
+<td>Vem uma rajada de vento</td>
+</tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Montando a hora</th>
+<th>Vento</th>
+<th>Barra caída</th>
+<th>Violão</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/telas/anim/monta-hora.gif" alt=""></td>
+<td><img loading="lazy" src="docs/telas/anim/vento.gif" alt=""></td>
+<td><img loading="lazy" src="docs/telas/anim/derrubar-barra.gif" alt=""></td>
+<td><img loading="lazy" src="docs/telas/anim/violao.gif" alt=""></td>
+</tr>
+</tbody></table></div>
+<h3 id="spotify-na-tela-da-hora">Spotify na tela da hora</h3>
+<p>Com música tocando, aparece uma bolinha verde no canto de cima e o nome da faixa embaixo. <strong>Toque em um dos dois</strong> para abrir a gaveta: trocar de música, pausar e mudar o volume. Ela fecha no X, tocando fora, arrastando para a direita ou sozinha, depois de 15 segundos.</p>
+<p><img loading="lazy" src="docs/telas/anim/spotify-gaveta.gif" alt="Gaveta do Spotify"></p>
+<h3 id="bateria">Bateria</h3>
+<p><img loading="lazy" src="docs/telas/grade-bateria.png" alt="Bateria"></p>
+<p>Fica ao lado do sinal do Wi-Fi. Verde com um raio é carregando, vermelho é 15% ou menos, e <code>--</code> é sem bateria. A porcentagem é calculada pela tensão, então é uma aproximação.</p>
+<h3 id="avisos">Avisos</h3>
+<p><img loading="lazy" src="docs/telas/grade-avisos.png" alt="Avisos"></p>
+<p>Cada tipo tem cor e ícone próprios. O número vermelho no alto mostra quantos você ainda não viu; eles ficam na tela <strong>Agenda</strong>.</p>
+<h2 id="12-modo-simulação-para-vitrine">12. Modo simulação, para vitrine</h2>
+<p>Deixa o relógio se mostrando sozinho em exposição, loja ou vídeo. Ele passa por climas, horários, roupas, avisos e telas, em voltas de cerca de 1 minuto.</p>
+<ul>
+<li><strong>Ligar:</strong> tela <strong>Ajustes › Modo simulação › Iniciar</strong>.</li>
+<li><strong>Sair:</strong> segure o dedo na tela por 2 segundos.</li>
+</ul>
+<p><img loading="lazy" src="docs/telas/simulacao-sair.png" alt="Sair da simulação"></p>
+<p>Tudo o que aparece é de exemplo, e os seus ajustes não mudam. <strong>Os seus alarmes de verdade não tocam enquanto ela está ligada.</strong> Se faltar energia, ela continua quando o relógio volta.</p>
+<h2 id="13-atualizar-sem-perder-os-ajustes">13. Atualizar sem perder os ajustes</h2>
+<ol>
+<li>Baixe a versão nova do projeto.</li>
+<li>Grave de novo, como no <a href="#3-gravar-o-programa-no-rel%C3%B3gio">passo 3</a>.</li>
+</ol>
+<p>Wi-Fi, cidade, alarmes e Spotify continuam salvos. <strong>Não use &quot;Erase Flash&quot;</strong> (<code>erase_flash</code>), porque ele apaga tudo.</p>
+<h2 id="14-problemas-comuns">14. Problemas comuns</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>O que acontece</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>relogio.local</code> não abre</td>
+<td>Confira se o aparelho está no mesmo Wi-Fi, e não na rede de convidados. Use o IP da tela <strong>Ajustes</strong>. Se o IP muda sempre, reserve um para o relógio no roteador</td>
+</tr>
+<tr>
+<td>A rede Relogio-Construtor voltou a aparecer</td>
+<td>O relógio não conseguiu entrar no seu Wi-Fi: senha errada, rede desligada ou longe. Configure de novo</td>
+</tr>
+<tr>
+<td>Minha rede não está na lista</td>
+<td>O relógio só vê redes de 2,4 GHz</td>
+</tr>
+<tr>
+<td>O toque erra o lugar</td>
+<td>Segure <strong>BOOT</strong> por 1 segundo e calibre</td>
+</tr>
+<tr>
+<td>O toque está espelhado ou as cores estão trocadas</td>
+<td>Painel, <strong>Avançado</strong></td>
+</tr>
+<tr>
+<td>Sem som</td>
+<td>Confira o volume, o <strong>Não perturbe</strong> e o conector do alto-falante</td>
+</tr>
+<tr>
+<td>A hora está errada</td>
+<td>Ela vem da internet: confira o Wi-Fi. O fuso padrão é o de Brasília</td>
+</tr>
+<tr>
+<td>O clima não bate com a janela</td>
+<td>Confira a cidade em <strong>Aparência</strong>. O relógio usa a observação do aeroporto mais próximo quando existe, e a previsão do Open-Meteo</td>
+</tr>
+<tr>
+<td>Bateria em <code>--</code></td>
+<td>Bateria desconectada, ou ligada em outro lugar que não o conector da placa</td>
+</tr>
+<tr>
+<td>Spotify não conecta</td>
+<td>O Redirect URI tem que ser idêntico ao do passo 10. Copie o endereço logo depois de autorizar: o código vence rápido</td>
+</tr>
+<tr>
+<td>Botões do Spotify não fazem nada</td>
+<td>Dê play uma vez no celular ou no computador. O Spotify só aceita comando com um aparelho ativo</td>
+</tr>
+<tr>
+<td>Tela preta depois de gravar</td>
+<td>Aperte <strong>RESET</strong>. Se continuar, grave de novo segurando <strong>BOOT</strong></td>
+</tr>
+</tbody></table></div>
+<p>Se nada resolver, mande uma mensagem para <a href="https://www.instagram.com/tiudiy/">@tiudiy no Instagram</a> com a versão do firmware e uma foto da tela. Antes, confira se a foto não mostra o seu endereço de agenda, tópico do ntfy ou nome do Wi-Fi.</p>
+<h2 id="15-para-quem-programa-a-api-do-relógio">15. Para quem programa: a API do relógio</h2>
+<p>Tudo por HTTP, na rede local e sem senha.</p>
+<pre><code class="language-bash"># aviso simples
+curl &quot;http://relogio.local/notify?title=Oi&amp;msg=Teste&amp;src=chat&quot;
+
+# aviso completo
+curl -X POST http://relogio.local/api/notify -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{&quot;src&quot;:&quot;whatsapp&quot;,&quot;title&quot;:&quot;Ana&quot;,&quot;msg&quot;:&quot;Chego às 8&quot;,&quot;prio&quot;:3}&#39;
+
+# fuso horário (formato POSIX; este é o de Manaus)
+curl -X POST http://relogio.local/api/settings -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;tz&quot;:&quot;&lt;-04&gt;4&quot;}&#39;
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Endereço</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /api/notify</code> ou <code>GET /notify</code></td>
+<td>Mostra um aviso. Campos: <code>title</code>, <code>msg</code>, <code>from</code>, <code>src</code>, <code>prio</code> (5 fica até tocar). <code>src</code> pode ser <code>whatsapp</code>, <code>teams</code>, <code>email</code>, <code>chat</code>, <code>agenda</code>, <code>spotify</code>, <code>aviso</code> ou <code>alarme</code>, que toca</td>
+</tr>
+<tr>
+<td><code>GET /api/state</code></td>
+<td>Ajustes e estado em JSON. Inclui o endereço da agenda e o tópico do ntfy</td>
+</tr>
+<tr>
+<td><code>POST /api/settings</code></td>
+<td>Muda ajustes, com os mesmos nomes que aparecem em <code>state</code></td>
+</tr>
+<tr>
+<td><code>POST /api/spotify</code></td>
+<td><code>{&quot;cmd&quot;:1}</code> toca ou pausa, <code>2</code> próxima, <code>3</code> anterior</td>
+</tr>
+<tr>
+<td><code>GET /api/bat</code></td>
+<td>Leituras da bateria em CSV</td>
+</tr>
+<tr>
+<td><code>POST /api/restart</code></td>
+<td>Reinicia</td>
+</tr>
+</tbody></table></div>
+<p>O código está comentado e dividido por assunto em <code>firmware/src</code>. A página <a href="codigo.html">O código por dentro</a> explica como o operário funciona.</p>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>

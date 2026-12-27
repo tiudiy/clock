@@ -1,0 +1,84 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O código por dentro · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html">Como foi montado</a><a href="codigo.html" aria-current="page">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="o-código-por-dentro">O código por dentro</h1>
+<p>Para quem quer entender ou mudar o firmware. Para gravar e usar, veja o <a href="manual.html">manual</a>.</p>
+<p>É um projeto PlatformIO com o núcleo Arduino e duas bibliotecas: <strong>LovyanGFX</strong> (tela) e <strong>ArduinoJson</strong>. Cada assunto fica em um arquivo de <code>firmware/src</code>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>main.cpp</code></td>
+<td>Liga tudo: toque, páginas, barra de status e o envio para a tela</td>
+</tr>
+<tr>
+<td><code>config.h</code></td>
+<td>Pinos da placa e valores padrão</td>
+</tr>
+<tr>
+<td><code>gfx.h</code>, <code>px.h</code></td>
+<td>Tela, temas de cor e o desenho em pixel art</td>
+</tr>
+<tr>
+<td><code>builder.h</code></td>
+<td>O operário: planejador, tarefas, física e brincadeiras</td>
+</tr>
+<tr>
+<td><code>scene.h</code></td>
+<td>Céu, sol, lua e clima</td>
+</tr>
+<tr>
+<td><code>faces.h</code>, <code>pages.h</code></td>
+<td>Os outros mostradores e as telas internas</td>
+</tr>
+<tr>
+<td><code>net.h</code>, <code>panel_html.h</code></td>
+<td>Wi-Fi, clima, agenda, ntfy, API e o painel</td>
+</tr>
+<tr>
+<td><code>agenda.h</code></td>
+<td>Compromissos, avisos e alarmes</td>
+</tr>
+<tr>
+<td><code>spotify.h</code>, <code>drawer.h</code>, <code>volume.h</code></td>
+<td>Spotify, a gaveta e o controle de volume</td>
+</tr>
+<tr>
+<td><code>audio.h</code></td>
+<td>Alto-falante, microfone e detecção de palma</td>
+</tr>
+<tr>
+<td><code>battery.h</code>, <code>charge.h</code></td>
+<td>Porcentagem da bateria e aviso de carga</td>
+</tr>
+<tr>
+<td><code>sim.h</code></td>
+<td>Modo simulação</td>
+</tr>
+<tr>
+<td><code>state.h</code></td>
+<td>Ajustes salvos na memória da placa</td>
+</tr>
+</tbody></table></div>
+<h2 id="como-a-tela-é-desenhada">Como a tela é desenhada</h2>
+<p>Tudo é desenhado em um quadro de 320×240 na memória. A função <code>pushFrame()</code> compara cada linha com a do quadro anterior e envia só as diferentes. Um quadro inteiro tem 153.600 bytes e levaria uns 30 ms para sair a 40 MHz. Como quase tudo fica parado, o envio costuma ser bem menor.</p>
+<h2 id="como-o-operário-pensa">Como o operário pensa</h2>
+<p>Tudo está em <code>builder.h</code>.</p>
+<p><strong>As barras.</strong> Cada dígito tem 7 encaixes, como em um visor de 7 segmentos. São 4 dígitos, então 28 encaixes. Quando o minuto vira, o relógio compara as barras que existem com as que deveriam existir.</p>
+<p><strong>A lista de prioridades.</strong> Sempre que fica livre, ele escolhe a próxima tarefa: levar a barra que está na mão, tirar uma que sobra, buscar uma que falta ou, sem nada para fazer, viver a rotina do dia.</p>
+<p><strong>A rotina.</strong> Depende do horário, do clima e da temperatura: café de manhã, marmita no almoço, violão à noite, guarda-chuva na chuva, sorvete no calor.</p>
+<p><strong>A física.</strong> Pulos, barras derrubadas e o próprio operário, quando você o arremessa, usam a mesma conta: a gravidade muda a velocidade, e a velocidade muda a posição.</p>
+<h2 id="quer-mudar-alguma-coisa">Quer mudar alguma coisa?</h2>
+<ul>
+<li><strong>Tela nova:</strong> crie a função de desenho, some um item em <code>PAGE_NAMES</code> e um <code>case</code> em <code>drawPage()</code>. Para ela aparecer na vitrine, some também uma cena em <code>sim.h</code>.</li>
+<li><strong>Brincadeira nova:</strong> some um item na lista <code>Idle</code> e o que ele faz em <code>builder.h</code>.</li>
+</ul>
+<h2 id="ideias-para-ir-além">Ideias para ir além</h2>
+<ul>
+<li><strong>Comandos de voz</strong> simples com o ESP-SR da Espressif, que roda no ESP32-S3.</li>
+<li><strong>Cartão microSD</strong> com sons gravados para o alarme.</li>
+<li><strong>Dois relógios</strong> conversando por ESP-NOW: o operário de um joga uma barra para o outro.</li>
+</ul>
+<p>Se fizer o seu, mostre para a comunidade Tiudiy.</p>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>

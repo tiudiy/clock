@@ -1,0 +1,147 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Como foi montado · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html" aria-current="page">Como foi montado</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="como-o-relógio-foi-montado">Como o relógio foi montado</h1>
+<p>Este é o relógio de verdade, com as peças que ele usa e a ordem para montar um parecido. A gravação e a configuração estão no <a href="manual.html">manual</a>.</p>
+<p><img loading="lazy" src="docs/3d/girando.gif" alt="O relógio girando"></p>
+<p>Quer ver de qualquer ângulo? Gire o <a href="index.html#topo">modelo em 3D</a>.</p>
+<h2 id="fotos">Fotos</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Lateral direita</th>
+<th>Por cima</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/fotos/frente.jpg" alt="Frente"></td>
+<td><img loading="lazy" src="docs/fotos/lateral-direita.jpg" alt="Lateral direita"></td>
+<td><img loading="lazy" src="docs/fotos/de-cima.jpg" alt="Por cima"></td>
+</tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Por trás</th>
+<th>Por trás, lado do alto-falante</th>
+<th>Por trás, lado do botão</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/fotos/tras.jpg" alt="Por trás"></td>
+<td><img loading="lazy" src="docs/fotos/tras-esquerda.jpg" alt="Lado do alto-falante"></td>
+<td><img loading="lazy" src="docs/fotos/tras-direita.jpg" alt="Lado do botão"></td>
+</tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tela de ajustes</th>
+<th>Botão apertado, filamento aceso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/fotos/tela-ajustes.jpg" alt="Tela de ajustes"></td>
+<td><img loading="lazy" src="docs/fotos/luz-acesa.jpg" alt="Luz acesa"></td>
+</tr>
+</tbody></table></div>
+<h2 id="as-peças">As peças</h2>
+<p><img loading="lazy" src="docs/3d/pecas.png" alt="Peças"></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Peça</th>
+<th>Onde fica</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Placa <strong>ES3C28P</strong></td>
+<td>Na frente, inclinada para trás</td>
+<td>Tela, toque, microfone, som, Wi-Fi e processador</td>
+</tr>
+<tr>
+<td>Alto-falante 8 Ω em caixinha</td>
+<td>Lado esquerdo, atrás da placa</td>
+<td>Alarmes e efeitos</td>
+</tr>
+<tr>
+<td>3 células de 3,7 V e 1600 mAh</td>
+<td>Em pé, atrás da placa</td>
+<td>Energia fora da tomada. Em paralelo, somam cerca de 4800 mAh</td>
+</tr>
+<tr>
+<td>Módulo <strong>TP4056</strong> (HW-373 V1.2.1) com USB-C</td>
+<td>Atrás das células</td>
+<td>Carrega as células</td>
+</tr>
+<tr>
+<td>Chave de alavanca metálica</td>
+<td>Lado direito, em cima</td>
+<td>Desliga só a placa. A luz e o carregador continuam na bateria</td>
+</tr>
+<tr>
+<td>Botão com tampa amarela</td>
+<td>Em cima, do lado direito</td>
+<td>Acende o filamento</td>
+</tr>
+<tr>
+<td>Filamento de LED amarelo-esverdeado</td>
+<td>Lado direito, abaixo da chave</td>
+<td>Luz de efeito, ligada direto na bateria</td>
+</tr>
+<tr>
+<td>Fio de cobre grosso</td>
+<td>Em toda a volta</td>
+<td>Estrutura e pé</td>
+</tr>
+<tr>
+<td>Fio de cobre fino</td>
+<td>Em cima e atrás</td>
+<td>Ligações da bateria</td>
+</tr>
+</tbody></table></div>
+<h2 id="antes-de-copiar-cuidado-com-as-células">Antes de copiar: cuidado com as células</h2>
+<p>As células das fotos estão <strong>sem capa e soldadas direto</strong>. Funciona, mas não é o jeito mais seguro de repetir.</p>
+<ul>
+<li><strong>A estrutura toca nas latas.</strong> A lata de uma célula cilíndrica é o polo <strong>negativo</strong>, e os topos, unidos por cobre, são o <strong>positivo</strong>. Uma chave de fenda ou um fio encostado nos dois lados fecha um <strong>curto direto</strong>, que esquenta em segundos e pode causar fogo.</li>
+<li><strong>Ferro de solda estraga célula.</strong> O calor pode danificar a vedação e o separador por dentro.</li>
+<li><strong>Em paralelo, uma falha puxa as outras.</strong> Células com tensões diferentes trocam corrente alta no momento em que são ligadas.</li>
+</ul>
+<p><strong>Um jeito mais seguro de fazer igual</strong></p>
+<ol>
+<li>Use um <strong>suporte para células</strong>, ou compre células com <strong>abas já soldadas a ponto</strong>. Não solde na célula.</li>
+<li>Mantenha a <strong>capa isolante</strong> e o anel de isolação do polo positivo. Se quiser o visual metálico, use capa transparente.</li>
+<li>Ligue em paralelo só células iguais, novas e com a <strong>mesma tensão</strong>, medida com multímetro.</li>
+<li>Coloque um <strong>fusível</strong> no positivo e use um carregador com <strong>circuito de proteção</strong>.</li>
+<li>Cubra as pontes de cobre de cima com tubo termorretrátil ou acrílico.</li>
+<li><strong>Não use a estrutura como condutor.</strong> Isole as células dela.</li>
+<li>Carregue por <strong>um USB de cada vez</strong>, sobre uma superfície que não pegue fogo e com alguém por perto.</li>
+</ol>
+<p>Sem prática com lítio, use uma <strong>bateria pronta de 3,7 V, com proteção e conector de 1,25 mm</strong>, ou só o cabo USB. O visual pode ficar o mesmo com cilindros de metal vazios.</p>
+<h2 id="passo-a-passo">Passo a passo</h2>
+<p>Esta é uma ordem sugerida a partir das fotos do relógio pronto, para quem quer fazer um parecido.</p>
+<ol>
+<li><strong>Teste a placa primeiro.</strong> Grave o firmware e confira tela, toque, som e Wi-Fi no USB, como no <a href="manual.html#3-gravar-o-programa-no-rel%C3%B3gio">manual</a>. É bem mais fácil resolver um problema antes de soldar.</li>
+<li><strong>Desenhe em papel</strong> o contorno da placa, que mede 86 × 50 mm, e a altura das células. O papel vira o gabarito.</li>
+<li><strong>Dobre a base.</strong> Um fio faz a frente, as laterais e o trilho de baixo, atrás das células. Os cantos ficam arredondados se você dobrar em volta de um alicate de bico redondo.</li>
+<li><strong>Dobre a moldura.</strong> O segundo fio passa por baixo da placa, sobe pela direita, contorna o lugar do botão e vira o trilho de cima, atrás das células.</li>
+<li><strong>Solde a estrutura vazia</strong>, sem placa e sem células por perto. O cobre espalha muito calor: use um ferro forte, fluxo e lixe os pontos antes.</li>
+<li><strong>Confira a inclinação.</strong> A tela fica inclinada para trás, o que ajuda a ler de cima. No modelo 3D ela tem cerca de 28 graus, estimados pelas fotos.</li>
+<li><strong>Encaixe a placa</strong> e prenda pelos furos dos cantos. Não encoste o cobre nas soldas nem nos componentes de trás.</li>
+<li><strong>Coloque o alto-falante</strong> na lateral esquerda e ligue no conector da placa.</li>
+<li><strong>Prenda a chave, o botão e o filamento</strong> no lado direito. Ponha um <strong>resistor</strong> em série com o filamento, como explicado na <a href="#a-liga%C3%A7%C3%A3o-el%C3%A9trica">ligação elétrica</a>.</li>
+<li><strong>Deixe a energia por último.</strong> Confira a polaridade com o multímetro antes de ligar, e procure curto entre positivo e estrutura.</li>
+</ol>
+<h2 id="a-ligação-elétrica">A ligação elétrica</h2>
+<div class="scroll"><svg viewBox="0 -30 960 330" style="min-width:680px;width:100%" role="img" aria-label="Caminho da energia: células e módulo de carga, chave e placa; filamento direto da bateria"><defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a8501f"/></marker></defs><g fill="none" stroke="#a8501f" stroke-width="3" marker-end="url(#s)"><path d="M210 55H235V100H258"/><path marker-start="url(#s)" d="M212 165H235V122H258"/><path d="M430 110H478"/><path d="M660 110H708"/><path d="M115 190V255H258"/><path d="M430 255H478"/><path d="M660 255H708"/><path d="M825 30V83"/></g><rect x="20" y="30" width="190" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="115.0" y="61" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">USB-C do módulo</text><rect x="20" y="140" width="190" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="115.0" y="171" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">3 células em paralelo</text><rect x="260" y="85" width="170" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="345.0" y="116" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">Módulo TP4056</text><rect x="480" y="85" width="180" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="570.0" y="116" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">Chave de alavanca</text><rect x="710" y="85" width="230" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="825.0" y="116" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">Entrada de bateria da placa</text><rect x="260" y="230" width="170" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="345.0" y="261" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">Botão amarelo</text><rect x="480" y="230" width="180" height="50" rx="9" fill="#fff0c9" stroke="#131b3a" stroke-width="2" stroke-dasharray='6 5'/><text x="570.0" y="261" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">Resistor</text><rect x="710" y="230" width="230" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="825.0" y="261" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">Filamento de LED de 3 V</text><rect x="710" y="-20" width="230" height="50" rx="9" fill="#e9f5ff" stroke="#131b3a" stroke-width="2"/><text x="825.0" y="11" text-anchor="middle" font-size="16" font-weight="600" fill="#131b3a">USB-C da placa</text></svg></div><p>O resistor tracejado é a recomendação para quem for copiar. O relógio original não tem.</p>
+<ul>
+<li><strong>Células:</strong> as três em paralelo, ligadas no módulo de carga.</li>
+<li><strong>Placa:</strong> recebe a energia do módulo pela <strong>entrada de bateria</strong> dela.</li>
+<li><strong>Chave:</strong> desliga só a placa. O desenho mostra a chave no fio entre o módulo e a placa, que é o lugar esperado para essa função.</li>
+<li><strong>Filamento:</strong> é de 3 V, vem direto da bateria e não passa pela chave. No relógio original, ele está <strong>sem resistor</strong>. O botão aparece no desenho porque, na foto, a luz está acesa com ele apertado.</li>
+</ul>
+<p>O desenho mostra o caminho da energia, não cada fio. Confira a polaridade no conector da placa com um multímetro antes de ligar.</p>
+<p><strong>Se for copiar, use um resistor no filamento.</strong> Uma célula de lítio cheia chega a 4,2 V, acima dos 3 V do filamento. Sem resistor, a corrente sobe, o filamento esquenta e dura menos. A conta é:</p>
+<p><code>resistor (ohms) = (4,2 - 3,0) / corrente do filamento (em ampères)</code></p>
+<p>Para um filamento de 60 mA, por exemplo, dá 20 Ω. Use a corrente indicada pelo fabricante do seu.</p>
+<p>O filamento e o botão são independentes do firmware: o relógio funciona igual sem eles.</p>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>
