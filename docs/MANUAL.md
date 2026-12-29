@@ -2,7 +2,7 @@
 
 Do zero até o relógio funcionando: o que comprar, como ligar, como gravar, como configurar e como usar. Não precisa saber programar.
 
-Vale para o firmware **1.9.2**. A versão do seu aparece na tela **Ajustes** do relógio, no canto de cima.
+Vale para o firmware **1.12.0**. A versão do seu aparece na tela **Ajustes** do relógio, no canto de cima.
 
 ![Todas as telas](telas/grade-telas.png)
 
@@ -23,6 +23,7 @@ Vale para o firmware **1.9.2**. A versão do seu aparece na tela **Ajustes** do 
 13. [Atualizar sem perder os ajustes](#13-atualizar-sem-perder-os-ajustes)
 14. [Problemas comuns](#14-problemas-comuns)
 15. [Para quem programa: a API do relógio](#15-para-quem-programa-a-api-do-relógio)
+16. [Jogos e controle sem fio](#16-jogos-e-controle-sem-fio)
 
 ---
 
@@ -159,10 +160,10 @@ O relógio usa o **horário de Brasília**. Quem mora em outro fuso pode mudar p
 | Mostrador | O desenho da hora: Construtor, Grande, Neon, Analógico, Retrô ou Palavras |
 | Tema dos outros mostradores | As cores de todos, menos o Construtor |
 | Roupa do bonequinho | Automática (segue o tempo e o horário) ou uma fixa |
-| Cor das telas internas | As cores das outras 12 telas |
+| Cor das telas internas | As cores das outras 13 telas |
 | Cor dos segmentos apagados | A parte do número que não está acesa, de dia e de noite |
 | Formato, brilho e volume | 12 ou 24 horas, luz da tela e som |
-| Recado na tela | Ainda **não aparece** no relógio na versão 1.9.2, mesmo salvando |
+| Recado na tela | Ainda **não aparece** no relógio na versão 1.12.0, mesmo salvando |
 
 Toque em **Salvar** no fim.
 
@@ -295,7 +296,7 @@ As chaves ficam guardadas só no relógio.
 | Tocar num aviso | Fecha o aviso |
 | Tocar na tela ou bater palma com o alarme tocando | Para o alarme |
 
-### As 13 telas
+### As 14 telas
 
 | | | |
 |---|---|---|
@@ -303,7 +304,7 @@ As chaves ficam guardadas só no relógio.
 | ![](telas/tela-foco.png)<br>**Foco.** Blocos de 25 minutos, com pausas de 5 | ![](telas/tela-timer.png)<br>**Timer.** Some 1 ou 5 minutos e inicie | ![](telas/tela-cronometro.png)<br>**Cronômetro.** Com as últimas voltas |
 | ![](telas/tela-agenda.png)<br>**Agenda.** Próximo compromisso, o dia e os últimos avisos | ![](telas/tela-mundo.png)<br>**Mundo.** Lisboa, Nova York e Tóquio | ![](telas/tela-calendario.png)<br>**Calendário.** As setas mudam o mês |
 | ![](telas/tela-respirar.png)<br>**Respirar.** Exercício guiado, 4 segundos por fase | ![](telas/tela-musica.png)<br>**Música.** Spotify, com volume | ![](telas/tela-sistema.png)<br>**Sistema.** Sinal do Wi-Fi e estado da placa |
-| ![](telas/tela-ajustes.png)<br>**Ajustes.** Endereço do painel e opções rápidas | | |
+| ![](telas/tela-ajustes.png)<br>**Ajustes.** Endereço do painel e opções rápidas | ![](telas/tela-jogos.png)<br>**Jogos.** Emulador de NES, na [parte 16](#16-jogos-e-controle-sem-fio) | |
 
 ### Mostradores
 
@@ -405,6 +406,60 @@ curl -X POST http://relogio.local/api/settings -H "Content-Type: application/jso
 | `POST /api/settings` | Muda ajustes, com os mesmos nomes que aparecem em `state` |
 | `POST /api/spotify` | `{"cmd":1}` toca ou pausa, `2` próxima, `3` anterior |
 | `GET /api/bat` | Leituras da bateria em CSV |
+| `GET /api/games` | Lista os jogos, o espaço livre e se o controle está ligado |
+| `POST /api/games` | Recebe um arquivo `.nes` |
 | `POST /api/restart` | Reinicia |
 
 O código está comentado e dividido por assunto em [`firmware/src`](../firmware/src). A página [O código por dentro](CODIGO.md) explica como o operário funciona.
+
+## 16. Jogos e controle sem fio
+
+O relógio roda jogos de NES, com som. Os arquivos ficam na memória dele, sem cartão.
+
+| Atalho na tela da hora | Lista de jogos | Jogando |
+|---|---|---|
+| ![](telas/hora-atalho-jogos.png) | ![](telas/tela-jogos.png) | ![](telas/jogo-exemplo.png) |
+
+Jogo das imagens: Zooming Secretary, de Shiru e PinWizz.
+
+### Colocar um jogo
+
+1. No painel do relógio, procure o cartão **Jogos** e toque em **Enviar jogo**.
+2. Escolha um arquivo `.nes`. Se ele vier em `.zip`, abra o `.zip` antes.
+3. O jogo aparece na lista. Dá para abrir ali em **Jogar** ou no próprio relógio.
+
+![Jogos no painel](telas/painel-jogos.png)
+
+O projeto já traz um jogo gratuito para testar, na pasta `jogo-livre`: o **Zooming Secretary**. Use só jogos livres ou que você tenha direito de usar. Este projeto não inclui nem indica jogos comerciais.
+
+- **Espaço:** cerca de 3,3 MB no total, com até 1 MB por jogo.
+- **Compatibilidade:** alguns tipos de cartucho não funcionam. O painel avisa no envio.
+
+### Jogar
+
+Abra a tela **Jogos** pelo ícone de controle na tela da hora, ou deslizando as telas. Você precisa do [controle sem fio](CONTROLE.md): o toque serve para escolher e pausar, mas não para jogar.
+
+| Botão | O que faz |
+|---|---|
+| Direcional | Anda na lista e no jogo |
+| A ou Start, na lista | Abre o jogo |
+| A e B (ou X e Y) | Botões A e B do NES |
+| L e R juntos, ou um toque na tela | Pausa e salva onde você parou |
+
+Na pausa, escolha **continuar**, **voltar ao início do jogo** ou **salvar e sair**.
+
+### O que muda enquanto você joga
+
+- Avisos, Spotify, clima e agenda esperam. Os avisos aparecem quando você sai.
+- **Os alarmes também não tocam durante o jogo.** Eles aparecem como aviso ao sair.
+- O LED de trás muda de cor ao acaso e reage aos botões, com no máximo 3 clarões por segundo. Quem é sensível a luz piscando deve cobrir o LED.
+- Para um jogo esquecido não calar o despertador, o relógio salva, pausa e volta para a hora: depois de **1 minuto** sem sinal do controle, ou de **10 minutos** sem uso com ele ligado.
+
+### Problemas
+
+| O que acontece | O que fazer |
+|---|---|
+| Aparece "LIGUE O CONTROLE" | Ligue a chave do controle e espere alguns segundos. O relógio só procura o controle na tela Jogos |
+| O controle para de responder no meio do jogo | É uma falha conhecida. Desligue e ligue a chave do controle |
+| "Tipo de cartucho não aceito" | O emulador não roda esse jogo |
+| "Memória cheia" | Apague um jogo no painel. O que estava salvo dele também é apagado |

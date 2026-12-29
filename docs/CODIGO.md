@@ -17,6 +17,9 @@ Para quem quer entender ou mudar o firmware. Para gravar e usar, veja o [manual]
 | `spotify.h`, `drawer.h`, `volume.h` | Spotify, a gaveta e o controle de volume |
 | `audio.h` | Alto-falante, microfone e detecção de palma |
 | `battery.h`, `charge.h` | Porcentagem da bateria e aviso de carga |
+| `games.h` | Tela Jogos, com o emulador Nofrendo (`firmware/lib/nofrendo`) |
+| `pad_rx.h`, `pad_proto.h` | Recebe o controle sem fio por ESP-NOW |
+| `tls.h` | Corrige uma falha da conexão segura do Arduino |
 | `sim.h` | Modo simulação |
 | `state.h` | Ajustes salvos na memória da placa |
 
@@ -40,7 +43,7 @@ Tudo está em `builder.h`.
 
 - **Tela nova:** crie a função de desenho, some um item em `PAGE_NAMES` e um `case` em `drawPage()`. Para ela aparecer na vitrine, some também uma cena em `sim.h`.
 - **Brincadeira nova:** some um item na lista `Idle` e o que ele faz em `builder.h`.
-- **Conferência automática:** a cada mudança enviada ao GitHub, o firmware e o programa de Windows são compilados e o programa de Windows passa por um teste ([`conferir.yml`](../.github/workflows/conferir.yml)).
+- **Conferência automática:** a cada mudança enviada ao GitHub, o firmware, o controle e o programa de Windows são compilados e o programa de Windows passa por um teste ([`conferir.yml`](../.github/workflows/conferir.yml)).
 
 ## Ideias para ir além
 

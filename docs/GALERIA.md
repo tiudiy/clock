@@ -8,6 +8,23 @@
 | ![Por trás](fotos/tras.jpg) | ![Lado do alto-falante](fotos/tras-esquerda.jpg) | ![Lado do botão](fotos/tras-direita.jpg) |
 | ![Ajustes](fotos/tela-ajustes.jpg) | ![Luz acesa](fotos/luz-acesa.jpg) | |
 
+## O controle sem fio
+
+| | |
+|---|---|
+| ![Controle de frente](fotos/controle-frente.jpg) | ![Montagem por trás](fotos/controle-atras.jpg) |
+| ![Módulo de carga, C3 e chave](fotos/controle-montagem.jpg) | ![Detalhe da ligação](fotos/controle-ligacao.jpg) |
+
+Veja como fazer em [Controle sem fio](CONTROLE.md).
+
+## Jogos
+
+| | | |
+|---|---|---|
+| ![Atalho](telas/hora-atalho-jogos.png)<br>Atalho na hora | ![Jogos](telas/tela-jogos.png)<br>Lista | ![Jogo](telas/jogo-exemplo.png)<br>Zooming Secretary, de Shiru e PinWizz |
+
+![Jogos no painel](telas/painel-jogos.png)
+
 ## Em 3D
 
 | | |
@@ -19,13 +36,13 @@ Abra o [modelo 3D](3d/relogio.stl) para girar com o mouse.
 
 ## As telas
 
-As imagens abaixo são do firmware **1.9.2**, geradas a partir do código do relógio, com dados de exemplo.
+As imagens abaixo são do firmware, versões **1.9.2** e **1.12.0**, geradas a partir do código do relógio, com dados de exemplo.
 
 ## Montando a hora
 
 ![Das 9:59 às 10:00](telas/anim/reconstrucao.gif)
 
-## As 13 telas
+## As 14 telas
 
 |  |  |  |
 |---|---|---|

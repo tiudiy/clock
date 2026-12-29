@@ -4,7 +4,7 @@ Um relógio de mesa com tela de toque, feito à mão com fio de cobre, em volta 
 
 ![O relógio em 3D, girando com a tela ligada](docs/3d/girando.gif)
 
-**[Manual completo](docs/MANUAL.md)** · **[Como foi montado](docs/MONTAGEM.md)** · **[Galeria](docs/GALERIA.md)** · **[Girar o modelo em 3D](docs/3d/relogio.stl)**
+**[Manual completo](docs/MANUAL.md)** · **[Como foi montado](docs/MONTAGEM.md)** · **[Controle sem fio](docs/CONTROLE.md)** · **[Galeria](docs/GALERIA.md)** · **[Girar o modelo em 3D](docs/3d/relogio.stl)**
 
 ## O relógio pronto
 
@@ -13,6 +13,14 @@ Um relógio de mesa com tela de toque, feito à mão com fio de cobre, em volta 
 | ![Relógio de frente](docs/fotos/frente.jpg) | ![Relógio por trás](docs/fotos/tras.jpg) | ![Filamento aceso](docs/fotos/luz-acesa.jpg) |
 
 Todas as fotos estão na [montagem](docs/MONTAGEM.md).
+
+## Agora com jogos e controle sem fio
+
+| O controle | Por trás | Um jogo na tela |
+|---|---|---|
+| ![Controle sem fio](docs/fotos/controle-frente.jpg) | ![ESP32-C3, carregador e bateria](docs/fotos/controle-atras.jpg) | ![Jogo no relógio](docs/telas/jogo-exemplo.png) |
+
+O relógio ganhou um emulador de NES, e um controle USB comum virou sem fio com um ESP32-C3. Veja [como jogar](docs/MANUAL.md#16-jogos-e-controle-sem-fio) e [como fazer o controle](docs/CONTROLE.md). Jogo da imagem: Zooming Secretary, de Shiru e PinWizz.
 
 ## Por dentro
 
@@ -37,7 +45,9 @@ O modelo foi desenhado a partir das fotos: a posição das peças é aproximada.
 | **Bateria** | 3 células de 3,7 V e 1600 mAh em paralelo, cerca de 4800 mAh somados |
 | **Carga** | USB-C da placa ou de um módulo TP4056 (HW-373 V1.2.1) |
 | **Estrutura** | Fio de cobre dobrado e soldado |
-| **Firmware** | 1.9.2, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson |
+| **Jogos** | Emulador de NES (Nofrendo), 60 quadros por segundo no jogo e 30 imagens por segundo na tela |
+| **Controle** | USB comum com ESP32-C3 Super Mini, por ESP-NOW: atraso médio de envio de 1,5 ms |
+| **Firmware** | 1.12.0, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson |
 | **Avisos do computador** | Programa para Windows 10 e 11 e para macOS 13 ou mais novo |
 
 <details>
@@ -60,19 +70,20 @@ O modelo foi desenhado a partir das fotos: a posição das peças é aproximada.
 ![O operário trocando 9:59 por 10:00](docs/telas/anim/reconstrucao.gif)
 
 - **Hora em blocos** que o operário remonta a cada minuto. Dá para tocar nele, arrastar, derrubar barras, bater palma e soprar no microfone.
-- **13 telas**: hora, tempo, detalhes do clima, foco, timer, cronômetro, agenda, mundo, calendário, respirar, música, sistema e ajustes.
+- **14 telas**: hora, tempo, detalhes do clima, foco, timer, cronômetro, agenda, mundo, calendário, respirar, música, jogos, sistema e ajustes.
 - **Clima de verdade**, com a observação do aeroporto mais próximo quando existe e previsão do Open-Meteo.
 - **Avisos do computador**: WhatsApp, Teams, Outlook e outros, com o programa **Relógio Avisos** para **Windows e Mac**.
 - **Avisos do celular e de e-mail** pelo ntfy.
 - **Agenda, lembretes e alarmes**, com leitura do Google Agenda, Outlook e iCloud.
 - **Spotify** na tela da hora e na tela Música, com volume (controles pedem conta Premium).
+- **Jogos de NES** enviados pelo painel, com controle sem fio.
 - **Bateria** com porcentagem e aviso de carga.
 - **Modo simulação** para deixar o relógio de amostra em uma vitrine.
 - **Painel no navegador** (`http://relogio.local`) para configurar tudo.
 
 ## As telas
 
-![As 13 telas](docs/telas/grade-telas.png)
+![As 14 telas](docs/telas/grade-telas.png)
 
 | Mostradores | Clima e horário |
 |---|---|
@@ -86,7 +97,7 @@ O modelo foi desenhado a partir das fotos: a posição das peças é aproximada.
 |---|---|---|---|
 | ![](docs/telas/anim/spotify-gaveta.gif) | ![](docs/telas/anim/dia-inteiro.gif) | ![](docs/telas/anim/chuva.gif) | ![](docs/telas/anim/violao.gif) |
 
-Todas as telas, temas e animações estão na [galeria](docs/GALERIA.md). As imagens saem do próprio código do firmware 1.9.2, com dados de exemplo.
+Todas as telas, temas e animações estão na [galeria](docs/GALERIA.md). As imagens saem do próprio código do firmware, com dados de exemplo.
 
 ## Peças
 
@@ -123,7 +134,9 @@ Travou em algum passo? O [manual](docs/MANUAL.md) explica cada um, com imagens.
 
 | | Windows 10 e 11 | macOS 13 ou mais novo |
 |---|---|---|
-| Pasta | [`windows-app/`](windows-app) | [`mac-app/`](mac-app) |
+| Pasta | [`controle-c3/`](controle-c3) | O programa do controle sem fio, para o ESP32-C3 |
+| [`jogo-livre/`](jogo-livre) | Zooming Secretary, um jogo gratuito para testar |
+| [`windows-app/`](windows-app) | [`mac-app/`](mac-app) |
 | Instalar | Dois cliques em `RelogioAvisos.exe`, ou gere o seu com `compilar.bat` | `zsh build.sh` e arraste para Aplicativos |
 | Passo a passo | [Manual, parte 7](docs/MANUAL.md#7-avisos-do-computador-windows) | [Manual, parte 8](docs/MANUAL.md#8-avisos-do-computador-mac) |
 
@@ -166,7 +179,7 @@ flowchart LR
 | [`windows-app/`](windows-app) | **Relógio Avisos** para Windows |
 | [`mac-app/`](mac-app) | **Relógio Avisos** para Mac |
 | [`mac-avisos/`](mac-avisos) | Versão antiga do app do Mac, em Python, guardada como referência |
-| [`docs/`](docs) | [Manual](docs/MANUAL.md), [montagem](docs/MONTAGEM.md), [código por dentro](docs/CODIGO.md), [galeria](docs/GALERIA.md) e modelo 3D |
+| [`docs/`](docs) | [Manual](docs/MANUAL.md), [montagem](docs/MONTAGEM.md), [controle sem fio](docs/CONTROLE.md), [código por dentro](docs/CODIGO.md), [galeria](docs/GALERIA.md) e modelo 3D |
 
 ## Segurança
 
@@ -176,4 +189,7 @@ O painel do relógio não tem senha. Use só em rede de confiança, não abra o 
 
 - Inspirado no **Sulphon OS v13**, de Ishaan (licença MIT): o operário, os mostradores e o envio só das linhas que mudaram na tela. Reescrito do zero para a ES3C28P.
 - Clima: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) e observações METAR de [aviationweather.gov](https://aviationweather.gov/).
-- Licença [MIT](LICENSE) © 2026 Tiudiy.
+- Emulador: **Nofrendo**, de Matthew Conte e outros, na versão do [retro-go](https://github.com/ducalex/retro-go).
+- Jogo de exemplo: **Zooming Secretary**, de Shiru e PinWizz (Creative Commons Atribuição).
+- Leitura do controle: [ESP32-USB-Soft-Host](https://github.com/tobozo/ESP32-USB-Soft-Host), de tobozo, a partir do trabalho de sdima1357.
+- O código do projeto usa a licença [MIT](LICENSE) © 2026 Tiudiy. O emulador e o programa do controle têm licenças próprias: veja [LICENCAS.md](LICENCAS.md).
