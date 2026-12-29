@@ -8,8 +8,8 @@ const contados = new Set();
 const contar = (nome) => { if (contados.has(nome) || !window.goatcounter?.count) return; contados.add(nome); window.goatcounter.count({ path: nome, title: nome, event: true }); };
 // Quadros gravados do próprio firmware: [quadros, colunas da folha, quadros por segundo]
 const CENAS = {
-  hora: ['Hora', 98, 10, 5], chuva: ['Chuva', 35, 10, 10], neve: ['Neve', 35, 10, 10], violao: ['Violão à noite', 34, 10, 10],
-  jogo: ['Jogo', 1, 1, 1], 'tela-jogos': ['Lista de jogos', 1, 1, 1],
+  hora: ['Hora', 98, 10, 5], abertura: ['Abertura', 50, 10, 10], chuva: ['Chuva', 35, 10, 10], neve: ['Neve', 35, 10, 10], violao: ['Violão à noite', 34, 10, 10],
+  jogo: ['Jogo', 1, 1, 1], 'tela-jogos': ['Lista de jogos', 1, 1, 1], 'tela-controle': ['Botões do controle', 1, 1, 1],
   'spotify-gaveta': ['Spotify', 53, 10, 10], 'derrubar-barra': ['Barra caída', 50, 10, 10], 'tela-tempo': ['Tempo', 1, 1, 1],
   'tela-agenda': ['Agenda', 1, 1, 1], 'tela-foco': ['Foco', 1, 1, 1], 'aviso-whatsapp': ['Aviso do WhatsApp', 1, 1, 1],
 };
@@ -42,7 +42,7 @@ else {
   $('#espera')?.remove();
   const joy = controleNaMesa(st), largo = () => palco.clientWidth / palco.clientHeight > 1.45;
   const desm = $('#desmontar'), luz = $('#luz');
-  const vista = () => { const a = palco.clientWidth / palco.clientHeight; joy.arruma(largo()); st.setView(st.explodeT > 0 ? { rotX: 0.2, dist: 27 * Math.max(1, 1.3 / a), y: 0.6, x: 0 } : largo() ? { rotX: 0.2, dist: 26 * Math.max(1, 1.95 / a), y: -0.5, x: 0 } : { rotX: 0.56, dist: 37 * Math.max(1, 1.15 / a), y: -0.7, x: 0 }); };
+  const vista = () => { const a = palco.clientWidth / palco.clientHeight; joy.arruma(largo()); st.setView(st.explodeT > 0 ? { rotX: 0.2, dist: 27 * Math.max(1, 1.3 / a), y: 0.6, x: 0 } : largo() ? { rotX: 0.2, dist: 26 * Math.max(1, 1.95 / a), y: -0.5, x: 0 } : { rotX: 0.56, dist: 39 * Math.max(1, 1.15 / a), y: -0.7, x: 0 }); };
   st.setView({ rotY: -0.5 }); vista(); Object.assign(st.view, st.viewT); new ResizeObserver(vista).observe(palco);
   const mostrar = () => { if (palco.getBoundingClientRect().top < 40) palco.scrollIntoView({ block: 'start' }); };   // no celular, o modelo pode estar fora da vista
   desm.onclick = () => { contar('3d-desmontar'); st.explodeT = st.explodeT ? 0 : 1; desm.setAttribute('aria-pressed', !!st.explodeT); desm.textContent = st.explodeT ? 'Montar de volta' : 'Desmontar'; vista(); mostrar(); };

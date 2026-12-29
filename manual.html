@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html" aria-current="page">Manual</a><a href="montagem.html">Como foi montado</a><a href="controle.html">Controle sem fio</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="manual-do-relógio-construtor">Manual do Relógio Construtor</h1>
 <p>Do zero até o relógio funcionando: o que comprar, como ligar, como gravar, como configurar e como usar. Não precisa saber programar.</p>
-<p>Vale para o firmware <strong>1.12.0</strong>. A versão do seu aparece na tela <strong>Ajustes</strong> do relógio, no canto de cima.</p>
+<p>Vale para o firmware <strong>1.13.0</strong>. A versão do seu aparece na tela <strong>Ajustes</strong> do relógio, no canto de cima.</p>
 <p><img loading="lazy" src="docs/telas/grade-telas.png" alt="Todas as telas"></p>
 <h2 id="sumário">Sumário</h2>
 <ol>
@@ -142,6 +142,8 @@ pio run -t upload
 </ul>
 <h2 id="4-primeira-vez-toque-e-wi-fi">4. Primeira vez: toque e Wi-Fi</h2>
 <h3 id="calibrar-o-toque">Calibrar o toque</h3>
+<p>Ao ligar, o operário monta o nome <strong>TIUDIY CLOCK</strong> em 5 segundos. Depois da primeira vez, um toque na tela pula a abertura.</p>
+<p><img loading="lazy" src="docs/telas/anim/abertura.gif" alt="Abertura"></p>
 <p>Na primeira vez aparecem três alvos, um de cada vez. Toque no centro de cada um. Isso só acontece uma vez.</p>
 <p>Para refazer: segure o botão <strong>BOOT</strong> por 1 segundo com o relógio ligado, ou use <strong>Avançado › Calibrar o toque na tela</strong> no painel.</p>
 <h3 id="ligar-no-wi-fi">Ligar no Wi-Fi</h3>
@@ -209,7 +211,7 @@ pio run -t upload
 </tr>
 <tr>
 <td>Recado na tela</td>
-<td>Ainda <strong>não aparece</strong> no relógio na versão 1.12.0, mesmo salvando</td>
+<td>Ainda <strong>não aparece</strong> no relógio na versão 1.13.0, mesmo salvando</td>
 </tr>
 </tbody></table></div>
 <p>Toque em <strong>Salvar</strong> no fim.</p>
@@ -582,13 +584,18 @@ curl -X POST http://relogio.local/api/settings -H &quot;Content-Type: applicatio
 <td>Recebe um arquivo <code>.nes</code></td>
 </tr>
 <tr>
+<td><code>POST /api/games/cmd</code></td>
+<td><code>{&quot;find&quot;:true}</code> procura o controle, <code>{&quot;intro&quot;:-1}</code> toca a abertura</td>
+</tr>
+<tr>
 <td><code>POST /api/restart</code></td>
 <td>Reinicia</td>
 </tr>
 </tbody></table></div>
 <p>O código está comentado e dividido por assunto em <code>firmware/src</code>. A página <a href="codigo.html">O código por dentro</a> explica como o operário funciona.</p>
 <h2 id="16-jogos-e-controle-sem-fio">16. Jogos e controle sem fio</h2>
-<p>O relógio roda jogos de NES, com som. Os arquivos ficam na memória dele, sem cartão.</p>
+<p>O relógio roda jogos de NES, com som. Os arquivos ficam na memória dele ou em um cartão microSD.</p>
+<p>O atalho é o ícone de controle, no canto esquerdo. O ponto verde nele mostra que o controle está ligado.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -613,9 +620,19 @@ curl -X POST http://relogio.local/api/settings -H &quot;Content-Type: applicatio
 <p><img loading="lazy" src="docs/telas/painel-jogos.png" alt="Jogos no painel"></p>
 <p>O projeto já traz um jogo gratuito para testar, na pasta <code>jogo-livre</code>: o <strong>Zooming Secretary</strong>. Use só jogos livres ou que você tenha direito de usar. Este projeto não inclui nem indica jogos comerciais.</p>
 <ul>
-<li><strong>Espaço:</strong> cerca de 3,3 MB no total, com até 1 MB por jogo.</li>
+<li><strong>Espaço:</strong> cerca de 3,3 MB na memória do relógio, com até 1 MB por jogo.</li>
 <li><strong>Compatibilidade:</strong> alguns tipos de cartucho não funcionam. O painel avisa no envio.</li>
 </ul>
+<h3 id="jogos-em-um-cartão-microsd">Jogos em um cartão microSD</h3>
+<blockquote>
+<p><strong>Ainda não testado com um cartão de verdade.</strong> O programa já lê o cartão, mas isso não foi conferido no aparelho. Se algo falhar, use o envio pelo painel.</p>
+</blockquote>
+<ol>
+<li>Use um cartão formatado em <strong>FAT32</strong>.</li>
+<li>Copie os arquivos <code>.nes</code> soltos ou para uma pasta chamada <code>jogos</code>.</li>
+<li>Coloque o cartão na placa e abra a tela <strong>Jogos</strong>. O relógio lê o cartão cada vez que você entra nela.</li>
+</ol>
+<p>Os jogos do cartão aparecem com <strong>(SD)</strong> no nome. O relógio nunca formata o cartão nem apaga os jogos dele. O que você salvar fica no próprio cartão, em um arquivo <code>.rsv</code> ao lado do jogo.</p>
 <h3 id="jogar">Jogar</h3>
 <p>Abra a tela <strong>Jogos</strong> pelo ícone de controle na tela da hora, ou deslizando as telas. Você precisa do <a href="controle.html">controle sem fio</a>: o toque serve para escolher e pausar, mas não para jogar.</p>
 <div class="scroll"><table>
@@ -638,11 +655,24 @@ curl -X POST http://relogio.local/api/settings -H &quot;Content-Type: applicatio
 <td>Botões A e B do NES</td>
 </tr>
 <tr>
+<td>R e L</td>
+<td>A e B em turbo, sem precisar apertar várias vezes</td>
+</tr>
+<tr>
 <td>L e R juntos, ou um toque na tela</td>
 <td>Pausa e salva onde você parou</td>
 </tr>
 </tbody></table></div>
 <p>Na pausa, escolha <strong>continuar</strong>, <strong>voltar ao início do jogo</strong> ou <strong>salvar e sair</strong>.</p>
+<h3 id="trocar-os-botões-do-controle">Trocar os botões do controle</h3>
+<p><img loading="lazy" src="docs/telas/tela-controle.png" alt="Tela Controle"></p>
+<p>Na tela <strong>Jogos</strong>, toque em <strong>Controle</strong>. Os 12 botões aparecem na mesma posição do controle e acendem quando você aperta.</p>
+<ol>
+<li>Toque na tela no botão que quer trocar.</li>
+<li>Aperte no controle o botão que vai fazer o papel dele. Os dois trocam de lugar.</li>
+</ol>
+<p><strong>Padrão</strong> desfaz as trocas e <strong>Procurar</strong> chama o controle de novo. O painel do relógio tem as mesmas opções, no cartão <strong>Jogos</strong>:</p>
+<p><img loading="lazy" src="docs/telas/painel-controle.png" alt="Botões do controle no painel"></p>
 <h3 id="o-que-muda-enquanto-você-joga">O que muda enquanto você joga</h3>
 <ul>
 <li>Avisos, Spotify, clima e agenda esperam. Os avisos aparecem quando você sai.</li>
@@ -659,8 +689,12 @@ curl -X POST http://relogio.local/api/settings -H &quot;Content-Type: applicatio
 </tr>
 </thead>
 <tbody><tr>
-<td>Aparece &quot;LIGUE O CONTROLE&quot;</td>
-<td>Ligue a chave do controle e espere alguns segundos. O relógio só procura o controle na tela Jogos</td>
+<td>Aparece &quot;PROCURANDO CONTROLE&quot;</td>
+<td>Ligue a chave do controle e espere alguns segundos. Se não vier, toque em <strong>Controle</strong> e depois em <strong>Procurar</strong>. Fora da tela Jogos, o relógio só procura sozinho quando está carregando</td>
+</tr>
+<tr>
+<td>O jogo do cartão não aparece</td>
+<td>Confira se o cartão está em FAT32 e saia e entre de novo na tela Jogos</td>
 </tr>
 <tr>
 <td>O controle para de responder no meio do jogo</td>
