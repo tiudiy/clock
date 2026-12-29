@@ -1,6 +1,6 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html" aria-current="page">Manual</a><a href="montagem.html">Como foi montado</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="manual-do-relógio-construtor">Manual do Relógio Construtor</h1>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html" aria-current="page">Manual</a><a href="montagem.html">Como foi montado</a><a href="controle.html">Controle sem fio</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="manual-do-relógio-construtor">Manual do Relógio Construtor</h1>
 <p>Do zero até o relógio funcionando: o que comprar, como ligar, como gravar, como configurar e como usar. Não precisa saber programar.</p>
-<p>Vale para o firmware <strong>1.9.2</strong>. A versão do seu aparece na tela <strong>Ajustes</strong> do relógio, no canto de cima.</p>
+<p>Vale para o firmware <strong>1.12.0</strong>. A versão do seu aparece na tela <strong>Ajustes</strong> do relógio, no canto de cima.</p>
 <p><img loading="lazy" src="docs/telas/grade-telas.png" alt="Todas as telas"></p>
 <h2 id="sumário">Sumário</h2>
 <ol>
@@ -19,6 +19,7 @@
 <li><a href="#13-atualizar-sem-perder-os-ajustes">Atualizar sem perder os ajustes</a></li>
 <li><a href="#14-problemas-comuns">Problemas comuns</a></li>
 <li><a href="#15-para-quem-programa-a-api-do-rel%C3%B3gio">Para quem programa: a API do relógio</a></li>
+<li><a href="#16-jogos-e-controle-sem-fio">Jogos e controle sem fio</a></li>
 </ol>
 <hr>
 <h2 id="1-o-que-comprar">1. O que comprar</h2>
@@ -116,7 +117,7 @@
 <h2 id="3-gravar-o-programa-no-relógio">3. Gravar o programa no relógio</h2>
 <p>Você precisa fazer isso uma vez. Leva uns 10 minutos, a maior parte baixando ferramentas.</p>
 <h3 id="baixe-o-projeto">Baixe o projeto</h3>
-<p>No computador, <a href="baixar/relogio-construtor.zip">baixe o projeto completo</a> e descompacte.</p>
+<p>No computador, <a href="baixar/relogio-construtor.zip" data-goatcounter-click="baixar-projeto-completo">baixe o projeto completo</a> e descompacte.</p>
 <h3 id="jeito-1-pelo-vs-code-windows-mac-e-linux">Jeito 1: pelo VS Code (Windows, Mac e Linux)</h3>
 <ol>
 <li>Instale o <a href="https://code.visualstudio.com/">Visual Studio Code</a>.</li>
@@ -196,7 +197,7 @@ pio run -t upload
 </tr>
 <tr>
 <td>Cor das telas internas</td>
-<td>As cores das outras 12 telas</td>
+<td>As cores das outras 13 telas</td>
 </tr>
 <tr>
 <td>Cor dos segmentos apagados</td>
@@ -208,7 +209,7 @@ pio run -t upload
 </tr>
 <tr>
 <td>Recado na tela</td>
-<td>Ainda <strong>não aparece</strong> no relógio na versão 1.9.2, mesmo salvando</td>
+<td>Ainda <strong>não aparece</strong> no relógio na versão 1.12.0, mesmo salvando</td>
 </tr>
 </tbody></table></div>
 <p>Toque em <strong>Salvar</strong> no fim.</p>
@@ -361,7 +362,7 @@ zsh build.sh
 <td>Para o alarme</td>
 </tr>
 </tbody></table></div>
-<h3 id="as-13-telas">As 13 telas</h3>
+<h3 id="as-14-telas">As 14 telas</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -392,7 +393,7 @@ zsh build.sh
 </tr>
 <tr>
 <td><img loading="lazy" src="docs/telas/tela-ajustes.png" alt=""><br><strong>Ajustes.</strong> Endereço do painel e opções rápidas</td>
-<td></td>
+<td><img loading="lazy" src="docs/telas/tela-jogos.png" alt=""><br><strong>Jogos.</strong> Emulador de NES, na <a href="#16-jogos-e-controle-sem-fio">parte 16</a></td>
 <td></td>
 </tr>
 </tbody></table></div>
@@ -573,9 +574,105 @@ curl -X POST http://relogio.local/api/settings -H &quot;Content-Type: applicatio
 <td>Leituras da bateria em CSV</td>
 </tr>
 <tr>
+<td><code>GET /api/games</code></td>
+<td>Lista os jogos, o espaço livre e se o controle está ligado</td>
+</tr>
+<tr>
+<td><code>POST /api/games</code></td>
+<td>Recebe um arquivo <code>.nes</code></td>
+</tr>
+<tr>
 <td><code>POST /api/restart</code></td>
 <td>Reinicia</td>
 </tr>
 </tbody></table></div>
 <p>O código está comentado e dividido por assunto em <code>firmware/src</code>. A página <a href="codigo.html">O código por dentro</a> explica como o operário funciona.</p>
-</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>
+<h2 id="16-jogos-e-controle-sem-fio">16. Jogos e controle sem fio</h2>
+<p>O relógio roda jogos de NES, com som. Os arquivos ficam na memória dele, sem cartão.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Atalho na tela da hora</th>
+<th>Lista de jogos</th>
+<th>Jogando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/telas/hora-atalho-jogos.png" alt=""></td>
+<td><img loading="lazy" src="docs/telas/tela-jogos.png" alt=""></td>
+<td><img loading="lazy" src="docs/telas/jogo-exemplo.png" alt=""></td>
+</tr>
+</tbody></table></div>
+<p>Jogo das imagens: Zooming Secretary, de Shiru e PinWizz.</p>
+<h3 id="colocar-um-jogo">Colocar um jogo</h3>
+<ol>
+<li>No painel do relógio, procure o cartão <strong>Jogos</strong> e toque em <strong>Enviar jogo</strong>.</li>
+<li>Escolha um arquivo <code>.nes</code>. Se ele vier em <code>.zip</code>, abra o <code>.zip</code> antes.</li>
+<li>O jogo aparece na lista. Dá para abrir ali em <strong>Jogar</strong> ou no próprio relógio.</li>
+</ol>
+<p><img loading="lazy" src="docs/telas/painel-jogos.png" alt="Jogos no painel"></p>
+<p>O projeto já traz um jogo gratuito para testar, na pasta <code>jogo-livre</code>: o <strong>Zooming Secretary</strong>. Use só jogos livres ou que você tenha direito de usar. Este projeto não inclui nem indica jogos comerciais.</p>
+<ul>
+<li><strong>Espaço:</strong> cerca de 3,3 MB no total, com até 1 MB por jogo.</li>
+<li><strong>Compatibilidade:</strong> alguns tipos de cartucho não funcionam. O painel avisa no envio.</li>
+</ul>
+<h3 id="jogar">Jogar</h3>
+<p>Abra a tela <strong>Jogos</strong> pelo ícone de controle na tela da hora, ou deslizando as telas. Você precisa do <a href="controle.html">controle sem fio</a>: o toque serve para escolher e pausar, mas não para jogar.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Botão</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Direcional</td>
+<td>Anda na lista e no jogo</td>
+</tr>
+<tr>
+<td>A ou Start, na lista</td>
+<td>Abre o jogo</td>
+</tr>
+<tr>
+<td>A e B (ou X e Y)</td>
+<td>Botões A e B do NES</td>
+</tr>
+<tr>
+<td>L e R juntos, ou um toque na tela</td>
+<td>Pausa e salva onde você parou</td>
+</tr>
+</tbody></table></div>
+<p>Na pausa, escolha <strong>continuar</strong>, <strong>voltar ao início do jogo</strong> ou <strong>salvar e sair</strong>.</p>
+<h3 id="o-que-muda-enquanto-você-joga">O que muda enquanto você joga</h3>
+<ul>
+<li>Avisos, Spotify, clima e agenda esperam. Os avisos aparecem quando você sai.</li>
+<li><strong>Os alarmes também não tocam durante o jogo.</strong> Eles aparecem como aviso ao sair.</li>
+<li>O LED de trás muda de cor ao acaso e reage aos botões, com no máximo 3 clarões por segundo. Quem é sensível a luz piscando deve cobrir o LED.</li>
+<li>Para um jogo esquecido não calar o despertador, o relógio salva, pausa e volta para a hora: depois de <strong>1 minuto</strong> sem sinal do controle, ou de <strong>10 minutos</strong> sem uso com ele ligado.</li>
+</ul>
+<h3 id="problemas">Problemas</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>O que acontece</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Aparece &quot;LIGUE O CONTROLE&quot;</td>
+<td>Ligue a chave do controle e espere alguns segundos. O relógio só procura o controle na tela Jogos</td>
+</tr>
+<tr>
+<td>O controle para de responder no meio do jogo</td>
+<td>É uma falha conhecida. Desligue e ligue a chave do controle</td>
+</tr>
+<tr>
+<td>&quot;Tipo de cartucho não aceito&quot;</td>
+<td>O emulador não roda esse jogo</td>
+</tr>
+<tr>
+<td>&quot;Memória cheia&quot;</td>
+<td>Apague um jogo no painel. O que estava salvo dele também é apagado</td>
+</tr>
+</tbody></table></div>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/" data-goatcounter-click="instagram">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Emulador Nofrendo (GPL 2). Jogo de exemplo: Zooming Secretary, de Shiru e PinWizz (CC BY). Leitura do controle: ESP32-USB-Soft-Host (AGPL 3). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>

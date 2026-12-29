@@ -16,7 +16,7 @@
 <link rel="modulepreload" href="js/stage3d.js">
 </head>
 <body>
-<nav aria-label="Seções"><a href="#topo">Relógio</a><a href="#fotos">Fotos</a><a href="#faz">O que faz</a><a href="#especificacoes">Especificações</a><a href="#pecas">Peças</a><a href="#passos">Como fazer</a><a href="#baixar">Baixar</a><a href="manual.html">Manual</a></nav>
+<nav aria-label="Seções"><a href="#topo">Relógio</a><a href="#fotos">Fotos</a><a href="#jogos">Jogos</a><a href="#faz">O que faz</a><a href="#especificacoes">Especificações</a><a href="#pecas">Peças</a><a href="#passos">Como fazer</a><a href="#baixar">Baixar</a><a href="manual.html">Manual</a></nav>
 <main>
 <header id="topo">
   <h1>Relógio Construtor</h1>
@@ -24,7 +24,7 @@
   <div id="palco"><span id="espera">Carregando o 3D…</span></div>
   <div class="chao">
     <p id="dica" aria-live="polite">Arraste para os lados para girar. Toque na tela do relógio para trocar de cena.</p>
-    <div class="botoes"><button type="button" id="desmontar" aria-pressed="false">Desmontar</button><button type="button" id="luz" aria-pressed="false">Acender a luz</button><a class="bt sol" href="#passos">Fazer o meu</a></div>
+    <div class="botoes"><button type="button" id="desmontar" aria-pressed="false">Desmontar</button><button type="button" id="luz" aria-pressed="false">Acender a luz</button><a class="bt sol" href="#passos" data-goatcounter-click="fazer-o-meu">Fazer o meu</a></div>
     <div class="cenas" role="group" aria-label="O que aparece na tela"></div>
   </div>
 </header>
@@ -33,6 +33,17 @@
   <h2>O relógio pronto</h2>
   <div class="rolo fotos" tabindex="0"><figure><img src="fotos/frente.jpg" width="900" height="1200" alt="De frente"><figcaption>De frente</figcaption></figure><figure><img src="fotos/lateral-direita.jpg" width="900" height="1200" alt="A chave e o filamento, na lateral"><figcaption>A chave e o filamento, na lateral</figcaption></figure><figure><img src="fotos/tras.jpg" width="900" height="1200" alt="Por trás, com o carregador" loading="lazy"><figcaption>Por trás, com o carregador</figcaption></figure><figure><img src="fotos/luz-acesa.jpg" width="900" height="1200" alt="Botão apertado, filamento aceso" loading="lazy"><figcaption>Botão apertado, filamento aceso</figcaption></figure><figure><img src="fotos/de-cima.jpg" width="900" height="1200" alt="Por cima" loading="lazy"><figcaption>Por cima</figcaption></figure><figure><img src="fotos/tras-esquerda.jpg" width="900" height="1200" alt="O alto-falante" loading="lazy"><figcaption>O alto-falante</figcaption></figure><figure><img src="fotos/tras-direita.jpg" width="900" height="1200" alt="O botão amarelo" loading="lazy"><figcaption>O botão amarelo</figcaption></figure><figure><img src="fotos/tela-ajustes.jpg" width="900" height="1200" alt="Na tela de ajustes" loading="lazy"><figcaption>Na tela de ajustes</figcaption></figure></div>
   <div class="setas"><button type="button" data-d="-1" aria-label="Foto anterior">←</button><button type="button" data-d="1" aria-label="Próxima foto">→</button></div>
+</section>
+
+<section class="faixa escura" id="jogos">
+  <h2>Agora com jogos e controle sem fio</h2>
+  <p>O relógio ganhou um emulador de NES, com som. E um controle USB comum virou sem fio, com uma plaquinha ESP32-C3 e bateria. Os botões chegam pelo ar com 1,5 milésimo de segundo de atraso médio.</p>
+  <div class="grade jogos">
+    <div><img src="fotos/controle-frente.jpg" alt="Controle sem fio, de frente" loading="lazy" width="1200" height="1600"><p>O controle, com o cabo cortado e ligado na plaquinha.</p></div>
+    <div><img src="fotos/controle-atras.jpg" alt="Atrás do controle: carregador, ESP32-C3, chave e bateria" loading="lazy" width="1200" height="1600"><p>Atrás: carregador, ESP32-C3, chave e bateria.</p></div>
+    <div><img src="docs/telas/jogo-exemplo.png" alt="Zooming Secretary rodando no relógio" loading="lazy" width="512" height="448"><p>Zooming Secretary, jogo gratuito de Shiru e PinWizz. Vem no projeto, para testar.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="bt sol" href="controle.html">Fazer o controle</a> &nbsp; <a href="manual.html#16-jogos-e-controle-sem-fio">Como colocar jogos</a></p>
 </section>
 
 <section class="faixa clara" id="faz">
@@ -51,15 +62,15 @@
 </section>
 
 <section class="faixa" id="telas">
-  <h2>As 13 telas</h2>
-  <div class="rolo telas" tabindex="0"><figure><img src="docs/telas/tela-relogio.png" width="640" height="480" alt="Relógio: hora, clima e alarme" loading="lazy"><figcaption>Relógio: hora, clima e alarme</figcaption></figure><figure><img src="docs/telas/tela-tempo.png" width="640" height="480" alt="Tempo: agora e próximos dias" loading="lazy"><figcaption>Tempo: agora e próximos dias</figcaption></figure><figure><img src="docs/telas/tela-detalhes.png" width="640" height="480" alt="Detalhes: horas, vento e chuva" loading="lazy"><figcaption>Detalhes: horas, vento e chuva</figcaption></figure><figure><img src="docs/telas/tela-foco.png" width="640" height="480" alt="Foco: blocos de 25 minutos" loading="lazy"><figcaption>Foco: blocos de 25 minutos</figcaption></figure><figure><img src="docs/telas/tela-timer.png" width="640" height="480" alt="Timer" loading="lazy"><figcaption>Timer</figcaption></figure><figure><img src="docs/telas/tela-cronometro.png" width="640" height="480" alt="Cronômetro com voltas" loading="lazy"><figcaption>Cronômetro com voltas</figcaption></figure><figure><img src="docs/telas/tela-agenda.png" width="640" height="480" alt="Agenda e últimos avisos" loading="lazy"><figcaption>Agenda e últimos avisos</figcaption></figure><figure><img src="docs/telas/tela-mundo.png" width="640" height="480" alt="Hora em outras cidades" loading="lazy"><figcaption>Hora em outras cidades</figcaption></figure><figure><img src="docs/telas/tela-calendario.png" width="640" height="480" alt="Calendário" loading="lazy"><figcaption>Calendário</figcaption></figure><figure><img src="docs/telas/tela-respirar.png" width="640" height="480" alt="Respirar: exercício guiado" loading="lazy"><figcaption>Respirar: exercício guiado</figcaption></figure><figure><img src="docs/telas/tela-musica.png" width="640" height="480" alt="Música: Spotify com volume" loading="lazy"><figcaption>Música: Spotify com volume</figcaption></figure><figure><img src="docs/telas/tela-sistema.png" width="640" height="480" alt="Sistema: estado da placa" loading="lazy"><figcaption>Sistema: estado da placa</figcaption></figure><figure><img src="docs/telas/tela-ajustes.png" width="640" height="480" alt="Ajustes" loading="lazy"><figcaption>Ajustes</figcaption></figure></div>
+  <h2>As 14 telas</h2>
+  <div class="rolo telas" tabindex="0"><figure><img src="docs/telas/tela-relogio.png" width="640" height="480" alt="Relógio: hora, clima e alarme" loading="lazy"><figcaption>Relógio: hora, clima e alarme</figcaption></figure><figure><img src="docs/telas/tela-tempo.png" width="640" height="480" alt="Tempo: agora e próximos dias" loading="lazy"><figcaption>Tempo: agora e próximos dias</figcaption></figure><figure><img src="docs/telas/tela-detalhes.png" width="640" height="480" alt="Detalhes: horas, vento e chuva" loading="lazy"><figcaption>Detalhes: horas, vento e chuva</figcaption></figure><figure><img src="docs/telas/tela-foco.png" width="640" height="480" alt="Foco: blocos de 25 minutos" loading="lazy"><figcaption>Foco: blocos de 25 minutos</figcaption></figure><figure><img src="docs/telas/tela-timer.png" width="640" height="480" alt="Timer" loading="lazy"><figcaption>Timer</figcaption></figure><figure><img src="docs/telas/tela-cronometro.png" width="640" height="480" alt="Cronômetro com voltas" loading="lazy"><figcaption>Cronômetro com voltas</figcaption></figure><figure><img src="docs/telas/tela-agenda.png" width="640" height="480" alt="Agenda e últimos avisos" loading="lazy"><figcaption>Agenda e últimos avisos</figcaption></figure><figure><img src="docs/telas/tela-mundo.png" width="640" height="480" alt="Hora em outras cidades" loading="lazy"><figcaption>Hora em outras cidades</figcaption></figure><figure><img src="docs/telas/tela-calendario.png" width="640" height="480" alt="Calendário" loading="lazy"><figcaption>Calendário</figcaption></figure><figure><img src="docs/telas/tela-respirar.png" width="640" height="480" alt="Respirar: exercício guiado" loading="lazy"><figcaption>Respirar: exercício guiado</figcaption></figure><figure><img src="docs/telas/tela-musica.png" width="640" height="480" alt="Música: Spotify com volume" loading="lazy"><figcaption>Música: Spotify com volume</figcaption></figure><figure><img src="docs/telas/tela-sistema.png" width="640" height="480" alt="Sistema: estado da placa" loading="lazy"><figcaption>Sistema: estado da placa</figcaption></figure><figure><img src="docs/telas/tela-jogos.png" width="640" height="480" alt="Jogos de NES" loading="lazy"><figcaption>Jogos de NES</figcaption></figure><figure><img src="docs/telas/tela-ajustes.png" width="640" height="480" alt="Ajustes" loading="lazy"><figcaption>Ajustes</figcaption></figure></div>
   <div class="setas"><button type="button" data-d="-1" aria-label="Tela anterior">←</button><button type="button" data-d="1" aria-label="Próxima tela">→</button></div>
   <p>As imagens saem do próprio programa do relógio, com dados de exemplo. Mais climas, roupas, avisos e animações na <a href="galeria.html">galeria</a>.</p>
 </section>
 
 <section class="faixa escura" id="especificacoes">
   <h2>Especificações técnicas</h2>
-  <dl class="spec"><div><dt>Placa</dt><dd>ES3C28P, com ESP32-S3 N16R8: dois núcleos de até 240 MHz, 16 MB de flash e 8 MB de PSRAM</dd></div><div><dt>Tela</dt><dd>IPS de 2,8&quot;, 320×240, controlador ILI9341V por SPI a 40 MHz</dd></div><div><dt>Toque</dt><dd>Capacitivo, FT6336G por I2C</dd></div><div><dt>Som</dt><dd>Codec ES8311 por I2S, microfone na placa e alto-falante de 8 Ω</dd></div><div><dt>Rede</dt><dd>Wi-Fi de 2,4 GHz, painel no navegador e API HTTP local</dd></div><div><dt>Luz</dt><dd>LED RGB WS2812 da placa e, nesta montagem, um filamento de LED com botão</dd></div><div><dt>Bateria</dt><dd>3 células de 3,7 V e 1600 mAh em paralelo, cerca de 4800 mAh somados</dd></div><div><dt>Carga</dt><dd>USB-C da placa ou de um módulo TP4056 (HW-373 V1.2.1)</dd></div><div><dt>Estrutura</dt><dd>Fio de cobre dobrado e soldado</dd></div><div><dt>Firmware</dt><dd>1.9.2, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson</dd></div><div><dt>Avisos do computador</dt><dd>Programa para Windows 10 e 11 e para macOS 13 ou mais novo</dd></div></dl>
+  <dl class="spec"><div><dt>Placa</dt><dd>ES3C28P, com ESP32-S3 N16R8: dois núcleos de até 240 MHz, 16 MB de flash e 8 MB de PSRAM</dd></div><div><dt>Tela</dt><dd>IPS de 2,8&quot;, 320×240, controlador ILI9341V por SPI a 40 MHz</dd></div><div><dt>Toque</dt><dd>Capacitivo, FT6336G por I2C</dd></div><div><dt>Som</dt><dd>Codec ES8311 por I2S, microfone na placa e alto-falante de 8 Ω</dd></div><div><dt>Rede</dt><dd>Wi-Fi de 2,4 GHz, painel no navegador e API HTTP local</dd></div><div><dt>Luz</dt><dd>LED RGB WS2812 da placa e, nesta montagem, um filamento de LED com botão</dd></div><div><dt>Bateria</dt><dd>3 células de 3,7 V e 1600 mAh em paralelo, cerca de 4800 mAh somados</dd></div><div><dt>Carga</dt><dd>USB-C da placa ou de um módulo TP4056 (HW-373 V1.2.1)</dd></div><div><dt>Estrutura</dt><dd>Fio de cobre dobrado e soldado</dd></div><div><dt>Jogos</dt><dd>Emulador de NES (Nofrendo), 60 quadros por segundo no jogo e 30 imagens por segundo na tela</dd></div><div><dt>Controle</dt><dd>USB comum com ESP32-C3 Super Mini, por ESP-NOW: atraso médio de envio de 1,5 ms</dd></div><div><dt>Firmware</dt><dd>1.12.0, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson</dd></div><div><dt>Avisos do computador</dt><dd>Programa para Windows 10 e 11 e para macOS 13 ou mais novo</dd></div></dl>
   <details><summary>Pinos usados na placa</summary><div class="scroll"><table>
 <thead>
 <tr>
@@ -147,17 +158,17 @@
 <section class="faixa escura" id="baixar">
   <h2>Baixar</h2>
   <p>Você vai precisar de um computador para gravar o relógio. Se estiver no celular, copie o endereço e abra lá.</p>
-  <p><button type="button" class="bt sol" id="copiar">Copiar o endereço desta página</button> <span id="endereco"></span></p>
+  <p><button type="button" class="bt sol" id="copiar" data-goatcounter-click="copiar-endereco">Copiar o endereço desta página</button> <span id="endereco"></span></p>
   <div class="baixar">
-    <div><h3>Projeto completo</h3><p>Programa do relógio, apps de Windows e Mac, manual e modelo 3D.</p><a class="bt" href="baixar/relogio-construtor.zip" download>Baixar ZIP (14,3 MB)</a></div>
-    <div><h3>Só o programa do relógio</h3><p>A pasta firmware, para gravar na placa.</p><a class="bt" href="baixar/firmware.zip" download>Baixar ZIP (110 KB)</a></div>
-    <div><h3>Avisos no Windows</h3><p>Repassa WhatsApp, Teams, Outlook e outros para o relógio. Windows 10 e 11.</p><a class="bt" href="baixar/RelogioAvisos.exe" download>Baixar programa (58 KB)</a></div>
-    <div><h3>Modelo 3D</h3><p>Arquivo STL, para ver em qualquer programa de 3D. É uma ilustração, não uma peça para imprimir.</p><a class="bt" href="docs/3d/relogio.stl" download>Baixar STL (2,2 MB)</a></div>
+    <div><h3>Projeto completo</h3><p>Programas do relógio e do controle, jogo gratuito, apps de Windows e Mac, manual e modelo 3D.</p><a class="bt" href="baixar/relogio-construtor.zip" download data-goatcounter-click="baixar-projeto-completo">Baixar ZIP (16,6 MB)</a></div>
+    <div><h3>Só o programa do relógio</h3><p>A pasta firmware, para gravar na placa.</p><a class="bt" href="baixar/firmware.zip" download data-goatcounter-click="baixar-firmware">Baixar ZIP (311 KB)</a></div>
+    <div><h3>Avisos no Windows</h3><p>Repassa WhatsApp, Teams, Outlook e outros para o relógio. Windows 10 e 11.</p><a class="bt" href="baixar/RelogioAvisos.exe" download data-goatcounter-click="baixar-programa-windows">Baixar programa (58 KB)</a></div>
+    <div><h3>Modelo 3D</h3><p>Arquivo STL, para ver em qualquer programa de 3D. É uma ilustração, não uma peça para imprimir.</p><a class="bt" href="docs/3d/relogio.stl" download data-goatcounter-click="baixar-modelo-3d">Baixar STL (2,2 MB)</a></div>
   </div>
   <p>O app do <b>Mac</b> vem no projeto completo e é gerado no seu computador: veja o <a href="manual.html#8-avisos-do-computador-mac">passo a passo</a>.</p>
 </section>
 </main>
-<footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Fontes Pixelify Sans e Figtree (OFL).</p></footer>
+<footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/" data-goatcounter-click="instagram">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Emulador Nofrendo (GPL 2). Jogo de exemplo: Zooming Secretary, de Shiru e PinWizz (CC BY). Leitura do controle: ESP32-USB-Soft-Host (AGPL 3). Fontes Pixelify Sans e Figtree (OFL).</p></footer>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

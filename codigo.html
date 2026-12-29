@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O código por dentro · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html">Como foi montado</a><a href="codigo.html" aria-current="page">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="o-código-por-dentro">O código por dentro</h1>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O código por dentro · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html">Como foi montado</a><a href="controle.html">Controle sem fio</a><a href="codigo.html" aria-current="page">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="o-código-por-dentro">O código por dentro</h1>
 <p>Para quem quer entender ou mudar o firmware. Para gravar e usar, veja o <a href="manual.html">manual</a>.</p>
 <p>É um projeto PlatformIO com o núcleo Arduino e duas bibliotecas: <strong>LovyanGFX</strong> (tela) e <strong>ArduinoJson</strong>. Cada assunto fica em um arquivo de <code>firmware/src</code>:</p>
 <div class="scroll"><table>
@@ -53,6 +53,18 @@
 <td>Porcentagem da bateria e aviso de carga</td>
 </tr>
 <tr>
+<td><code>games.h</code></td>
+<td>Tela Jogos, com o emulador Nofrendo (<code>firmware/lib/nofrendo</code>)</td>
+</tr>
+<tr>
+<td><code>pad_rx.h</code>, <code>pad_proto.h</code></td>
+<td>Recebe o controle sem fio por ESP-NOW</td>
+</tr>
+<tr>
+<td><code>tls.h</code></td>
+<td>Corrige uma falha da conexão segura do Arduino</td>
+</tr>
+<tr>
 <td><code>sim.h</code></td>
 <td>Modo simulação</td>
 </tr>
@@ -81,4 +93,4 @@
 <li><strong>Dois relógios</strong> conversando por ESP-NOW: o operário de um joga uma barra para o outro.</li>
 </ul>
 <p>Se fizer o seu, mostre para a comunidade Tiudiy.</p>
-</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/" data-goatcounter-click="instagram">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Emulador Nofrendo (GPL 2). Jogo de exemplo: Zooming Secretary, de Shiru e PinWizz (CC BY). Leitura do controle: ESP32-USB-Soft-Host (AGPL 3). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>

@@ -6,7 +6,7 @@ html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100
 body{margin:0;background:#fff;color:var(--tinta);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 img{max-width:100%;height:auto}
 h1,h2,h3{line-height:1.1;margin:0 0 .5em;text-wrap:balance}
-h1,h2{font-family:"Pixelify Sans",Figtree,sans-serif;font-weight:600}
+h1,h2{font-variant-ligatures:none;font-family:"Pixelify Sans",Figtree,sans-serif;font-weight:600}
 h1{font-size:clamp(38px,8vw,64px)}h2{font-size:clamp(30px,5vw,42px)}h3{font-size:20px}
 p{margin:0 0 1em;max-width:66ch}
 a{color:#0a4fa8;text-underline-offset:3px}
@@ -70,3 +70,4 @@ footer{background:#0c122a;color:#dfe8f5;padding:36px max(5vw,18px);font-size:15p
 .texto hr{border:0;border-top:1px solid var(--linha);margin:32px 0}
 @media(max-width:600px){.texto table{font-size:15px}.texto th,.texto td{min-width:104px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.jogos img{aspect-ratio:1;object-fit:cover}.jogos img[src$=png]{object-fit:contain;background:#000}

@@ -2,9 +2,13 @@
 import { Stage, PARTS } from './stage3d.js';
 
 const $ = (s) => document.querySelector(s);
+// Conta cada interação com o 3D uma vez por visita (só se a página tiver contador)
+const contados = new Set();
+const contar = (nome) => { if (contados.has(nome) || !window.goatcounter?.count) return; contados.add(nome); window.goatcounter.count({ path: nome, title: nome, event: true }); };
 // Quadros gravados do próprio firmware: [quadros, colunas da folha, quadros por segundo]
 const CENAS = {
   hora: ['Hora', 98, 10, 5], chuva: ['Chuva', 35, 10, 10], neve: ['Neve', 35, 10, 10], violao: ['Violão à noite', 34, 10, 10],
+  jogo: ['Jogo', 1, 1, 1], 'tela-jogos': ['Lista de jogos', 1, 1, 1],
   'spotify-gaveta': ['Spotify', 53, 10, 10], 'derrubar-barra': ['Barra caída', 50, 10, 10], 'tela-tempo': ['Tempo', 1, 1, 1],
   'tela-agenda': ['Agenda', 1, 1, 1], 'tela-foco': ['Foco', 1, 1, 1], 'aviso-whatsapp': ['Aviso do WhatsApp', 1, 1, 1],
 };
@@ -27,7 +31,7 @@ async function carregar(nome) { const i = new Image(); i.src = `cenas/${nome}.we
 const caixa = $('.cenas');
 for (const [k, [nome]] of Object.entries(CENAS)) {
   const b = Object.assign(document.createElement('button'), { type: 'button', textContent: nome });
-  b.dataset.c = k; b.onclick = () => { escolher(k); if (palco.getBoundingClientRect().top < 40) palco.scrollIntoView({ block: 'start' }); }; caixa.append(b);
+  b.dataset.c = k; b.onclick = () => { contar('3d-trocar-cena'); escolher(k); if (palco.getBoundingClientRect().top < 40) palco.scrollIntoView({ block: 'start' }); }; caixa.append(b);
 }
 
 const palco = $('#palco'), dica = $('#dica'), padrao = dica.textContent;
@@ -39,10 +43,11 @@ else {
   const vista = () => { const a = palco.clientWidth / palco.clientHeight, k = Math.max(1, 1.3 / a), aberto = st.explodeT > 0; st.setView({ rotX: 0.2, dist: (aberto ? 27 : 19) * k, y: aberto ? 0.6 : -0.5, x: 0 }); };
   st.setView({ rotY: -0.5 }); vista(); Object.assign(st.view, st.viewT); new ResizeObserver(vista).observe(palco);
   const mostrar = () => { if (palco.getBoundingClientRect().top < 40) palco.scrollIntoView({ block: 'start' }); };   // no celular, o modelo pode estar fora da vista
-  desm.onclick = () => { st.explodeT = st.explodeT ? 0 : 1; desm.setAttribute('aria-pressed', !!st.explodeT); desm.textContent = st.explodeT ? 'Montar de volta' : 'Desmontar'; vista(); mostrar(); };
-  luz.onclick = () => { st.luz = !st.luz; luz.setAttribute('aria-pressed', st.luz); luz.textContent = st.luz ? 'Apagar a luz' : 'Acender a luz'; mostrar(); };
+  desm.onclick = () => { contar('3d-desmontar'); st.explodeT = st.explodeT ? 0 : 1; desm.setAttribute('aria-pressed', !!st.explodeT); desm.textContent = st.explodeT ? 'Montar de volta' : 'Desmontar'; vista(); mostrar(); };
+  luz.onclick = () => { contar('3d-acender-luz'); st.luz = !st.luz; luz.setAttribute('aria-pressed', st.luz); luz.textContent = st.luz ? 'Apagar a luz' : 'Acender a luz'; mostrar(); };
   st.on('hover', (k) => { if (k) dica.textContent = `${PARTS[k].nome}: ${PARTS[k].info}`; else if (matchMedia('(hover:hover)').matches) dica.textContent = padrao; });
-  st.on('screen-tap', () => { const n = Object.keys(CENAS); escolher(n[(n.indexOf(cena) + 1) % n.length]); });
+  st.controls.addEventListener('change', () => { if (st.userOrbit) contar('3d-girar'); });
+  st.on('screen-tap', () => { contar('3d-trocar-cena'); const n = Object.keys(CENAS); escolher(n[(n.indexOf(cena) + 1) % n.length]); });
   let visivel = true, antes = 0;
   new IntersectionObserver(([e]) => (visivel = e.isIntersecting)).observe(palco);
   const quadro = (t) => {
@@ -63,6 +68,6 @@ else {
 
 document.querySelectorAll('.setas button').forEach((b) => (b.onclick = () => { const r = b.closest('section').querySelector('.rolo'); r.scrollBy({ left: +b.dataset.d * r.firstElementChild.offsetWidth * 1.1, behavior: 'smooth' }); }));
 $('#copiar').onclick = async (e) => {
-  const u = location.href.split('#')[0];
+  const u = location.origin + location.pathname;
   try { await navigator.clipboard.writeText(u); e.target.textContent = 'Endereço copiado'; } catch { $('#endereco').textContent = u; }
 };

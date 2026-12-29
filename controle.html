@@ -1,0 +1,148 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle sem fio · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html">Como foi montado</a><a href="controle.html" aria-current="page">Controle sem fio</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="controle-sem-fio">Controle sem fio</h1>
+<p>Um controle USB comum, no formato do Super Nintendo, virou um controle sem fio para jogar no relógio. Quem faz isso é uma plaquinha <strong>ESP32-C3 Super Mini</strong>, presa atrás dele: ela lê o controle pelo próprio fio USB dele e manda os botões pelo ar para o relógio.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Por trás</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/fotos/controle-frente.jpg" alt="Controle de frente"></td>
+<td><img loading="lazy" src="docs/fotos/controle-atras.jpg" alt="Montagem por trás"></td>
+</tr>
+</tbody></table></div>
+<p>Não precisa abrir o controle. Só o cabo é cortado.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<ol>
+<li>O C3 lê o controle por USB, <strong>por programa</strong>, porque ele não tem essa função no chip. Isso só serve para controles USB de baixa velocidade.</li>
+<li>Ele envia o estado dos 12 botões por <strong>ESP-NOW</strong>, uma ligação direta entre placas ESP32, sem passar pelo roteador.</li>
+<li>O relógio recebe e entrega ao jogo.</li>
+</ol>
+<p>Medido com as placas perto uma da outra: <strong>1,5 ms</strong> de atraso médio no envio, 3,7 ms no pior caso, e nenhuma perda em 350 mensagens. A leitura do controle soma mais alguns milésimos.</p>
+<h2 id="peças">Peças</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Qtd</th>
+<th>Peça</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Controle USB no formato Super Nintendo</td>
+<td>O das fotos é um <strong>Knup KP-3124</strong> (código USB <code>081F:E401</code>). Outros podem não funcionar</td>
+</tr>
+<tr>
+<td>1</td>
+<td><strong>ESP32-C3 Super Mini</strong></td>
+<td>A placa das fotos é a V1601</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Módulo de carga <strong>TP4056</strong> com proteção, USB-C</td>
+<td>O das fotos é o HW-373 V1.2.1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Bateria de lítio de 3,7 V, 1 célula</td>
+<td>A original tem 1.200 mAh</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Chave liga e desliga</td>
+<td>Alavanca pequena</td>
+</tr>
+</tbody></table></div>
+<h2 id="ligar-o-controle-no-c3">Ligar o controle no C3</h2>
+<p>Corte o cabo com o controle <strong>fora do computador</strong>, no meio, para sobrar fio dos dois lados.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Fio no controle das fotos</th>
+<th>Função</th>
+<th>Pino do C3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vermelho</td>
+<td>alimentação</td>
+<td>5V</td>
+</tr>
+<tr>
+<td>Preto</td>
+<td>GND</td>
+<td>G</td>
+</tr>
+<tr>
+<td>Branco</td>
+<td>D-</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Amarelo</td>
+<td>D+</td>
+<td>3</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>As cores mudam de um controle para outro.</strong> O mais comum é o D+ ser verde, e aqui ele é amarelo. Antes de ligar, use o multímetro na metade do cabo que ficou com o plugue para descobrir qual fio é o + e qual é o GND. Trocar os dois pode queimar o controle.</p>
+</blockquote>
+<p>Essa é a ligação testada com o C3 ligado no <strong>USB</strong>. Se branco e amarelo estiverem trocados, não estraga: o programa percebe e corrige.</p>
+<h2 id="gravar-o-programa">Gravar o programa</h2>
+<ol>
+<li>Deixe a chave da bateria <strong>desligada</strong> e ligue o C3 no computador pelo USB.</li>
+<li>Abra a pasta <code>controle-c3</code> no VS Code com PlatformIO e clique em <strong>→ (Upload)</strong>, como no <a href="manual.html#3-gravar-o-programa-no-rel%C3%B3gio">manual</a>. No terminal: <code>cd controle-c3</code> e <code>pio run -t upload</code>.</li>
+<li>Abra o monitor serial (<code>pio device monitor</code>). Deve aparecer <code>controle 081F:E401</code> e, ao apertar um botão, uma linha que começa com <code>usb</code>.</li>
+<li>No relógio, abra a tela <strong>Jogos</strong>. Ela passa a mostrar <strong>CONTROLE LIGADO</strong>. Não precisa parear nem informar a senha do Wi-Fi.</li>
+</ol>
+<p>Se o código do seu controle for outro, os botões podem sair trocados. O ajuste fica na função <code>decode()</code>, em <code>controle-c3/src/main_usb.cpp</code>.</p>
+<h2 id="bateria">Bateria</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Montagem</th>
+<th>Fios</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img loading="lazy" src="docs/fotos/controle-montagem.jpg" alt="Módulo de carga, C3 e chave"></td>
+<td><img loading="lazy" src="docs/fotos/controle-ligacao.jpg" alt="Detalhe da ligação"></td>
+</tr>
+</tbody></table></div>
+<p>A célula liga no módulo de carga (B+ e B-), e a saída dele (OUT+ e OUT-) alimenta o C3 passando pela chave. O esquema exato dos fios do original ainda não está documentado, então confira cada ligação com o multímetro.</p>
+<ul>
+<li><strong>O pino 5V do C3 é uma entrada quando ele está na bateria.</strong> A bateria entrega de 3 a 4,2 V, e não 5 V. O controle das fotos funciona assim, mas outro pode não funcionar.</li>
+<li><strong>Desligue a chave antes de ligar o C3 no computador</strong>, para a bateria não ficar ligada junto com o USB.</li>
+<li><strong>Não solde direto na célula.</strong> Prefira uma bateria pronta, com fios e proteção.</li>
+<li><strong>Cuidado com a cola quente.</strong> Ela prende bem, mas o bico quente não deve encostar na célula. Prenda a bateria com fita dupla face ou suporte.</li>
+<li><strong>Confira a corrente de carga.</strong> Esses módulos costumam vir ajustados para 1 A. Veja se a sua bateria aceita isso.</li>
+<li>Deixe a capa da célula inteira e nenhum contato exposto. Carregue sobre algo que não pegue fogo, com alguém por perto.</li>
+</ul>
+<p>Leia também os <a href="montagem.html#antes-de-copiar-cuidado-com-as-c%C3%A9lulas">cuidados com as células</a> do relógio.</p>
+<h2 id="problemas">Problemas</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>O que acontece</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>O controle para de responder</td>
+<td>É uma <strong>falha conhecida</strong>, ainda sem correção testada. Desligue e ligue a chave</td>
+</tr>
+<tr>
+<td>O monitor mostra &quot;controle nao encontrado&quot;</td>
+<td>Confira os 4 fios. O controle também pode não ser de baixa velocidade, e aí não funciona no C3</td>
+</tr>
+<tr>
+<td>O relógio mostra &quot;LIGUE O CONTROLE&quot;</td>
+<td>Fique na tela Jogos e chegue mais perto. O controle procura o relógio em todos os canais</td>
+</tr>
+</tbody></table></div>
+<p>O programa também tem uma versão que lê os botões soldados direto no C3 (<code>pio run -e botoes</code>). Ela compila, mas não foi testada.</p>
+<h2 id="licença">Licença</h2>
+<p>O programa do controle usa a biblioteca <a href="https://github.com/tobozo/ESP32-USB-Soft-Host">ESP32-USB-Soft-Host</a> e tem licença AGPL 3, diferente do resto do projeto.</p>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/" data-goatcounter-click="instagram">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Emulador Nofrendo (GPL 2). Jogo de exemplo: Zooming Secretary, de Shiru e PinWizz (CC BY). Leitura do controle: ESP32-USB-Soft-Host (AGPL 3). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>
