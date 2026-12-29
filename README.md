@@ -22,7 +22,7 @@ Todas as fotos estão na [montagem](docs/MONTAGEM.md).
 
 ![O controle em 3D, com as peças se separando](docs/3d/controle-desmontando.gif)
 
-O relógio ganhou um emulador de NES, e um controle USB comum virou sem fio com um ESP32-C3. Veja [como jogar](docs/MANUAL.md#16-jogos-e-controle-sem-fio) e [como fazer o controle](docs/CONTROLE.md). Jogo da imagem: Zooming Secretary, de Shiru e PinWizz.
+O relógio ganhou um emulador de NES, e um controle USB comum virou sem fio com um ESP32-C3. Dá para [trocar a função dos 12 botões](docs/MANUAL.md#trocar-os-botões-do-controle) na tela. Veja [como jogar](docs/MANUAL.md#16-jogos-e-controle-sem-fio) e [como fazer o controle](docs/CONTROLE.md). Jogo da imagem: Zooming Secretary, de Shiru e PinWizz.
 
 ## Por dentro
 
@@ -49,7 +49,7 @@ O modelo foi desenhado a partir das fotos: a posição das peças é aproximada.
 | **Estrutura** | Fio de cobre dobrado e soldado |
 | **Jogos** | Emulador de NES (Nofrendo), 60 quadros por segundo no jogo e 30 imagens por segundo na tela |
 | **Controle** | USB comum com ESP32-C3 Super Mini, por ESP-NOW: atraso médio de envio de 1,5 ms |
-| **Firmware** | 1.12.0, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson |
+| **Firmware** | 1.13.0, em C++ com PlatformIO, Arduino, LovyanGFX e ArduinoJson |
 | **Avisos do computador** | Programa para Windows 10 e 11 e para macOS 13 ou mais novo |
 
 <details>
@@ -78,7 +78,8 @@ O modelo foi desenhado a partir das fotos: a posição das peças é aproximada.
 - **Avisos do celular e de e-mail** pelo ntfy.
 - **Agenda, lembretes e alarmes**, com leitura do Google Agenda, Outlook e iCloud.
 - **Spotify** na tela da hora e na tela Música, com volume (controles pedem conta Premium).
-- **Jogos de NES** enviados pelo painel, com controle sem fio.
+- **Jogos de NES** enviados pelo painel ou em cartão microSD (o cartão ainda não foi testado), com controle sem fio.
+- **Abertura TIUDIY CLOCK**, montada pelo operário ao ligar.
 - **Bateria** com porcentagem e aviso de carga.
 - **Modo simulação** para deixar o relógio de amostra em uma vitrine.
 - **Painel no navegador** (`http://relogio.local`) para configurar tudo.

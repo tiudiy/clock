@@ -17,8 +17,9 @@ Para quem quer entender ou mudar o firmware. Para gravar e usar, veja o [manual]
 | `spotify.h`, `drawer.h`, `volume.h` | Spotify, a gaveta e o controle de volume |
 | `audio.h` | Alto-falante, microfone e detecção de palma |
 | `battery.h`, `charge.h` | Porcentagem da bateria e aviso de carga |
-| `games.h` | Tela Jogos, com o emulador Nofrendo (`firmware/lib/nofrendo`) |
-| `pad_rx.h`, `pad_proto.h` | Recebe o controle sem fio por ESP-NOW |
+| `intro.h` | A abertura TIUDIY CLOCK, ao ligar |
+| `games.h` | Telas Jogos e Controle, leitura do cartão microSD e o emulador Nofrendo (`firmware/lib/nofrendo`) |
+| `pad_rx.h`, `pad_proto.h` | Procura e recebe o controle sem fio por ESP-NOW |
 | `tls.h` | Corrige uma falha da conexão segura do Arduino |
 | `sim.h` | Modo simulação |
 | `state.h` | Ajustes salvos na memória da placa |

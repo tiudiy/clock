@@ -2,7 +2,7 @@
 
 Do zero até o relógio funcionando: o que comprar, como ligar, como gravar, como configurar e como usar. Não precisa saber programar.
 
-Vale para o firmware **1.12.0**. A versão do seu aparece na tela **Ajustes** do relógio, no canto de cima.
+Vale para o firmware **1.13.0**. A versão do seu aparece na tela **Ajustes** do relógio, no canto de cima.
 
 ![Todas as telas](telas/grade-telas.png)
 
@@ -118,6 +118,10 @@ Se o Windows disser que não conhece `pio`, use `python -m platformio run -t upl
 
 ### Calibrar o toque
 
+Ao ligar, o operário monta o nome **TIUDIY CLOCK** em 5 segundos. Depois da primeira vez, um toque na tela pula a abertura.
+
+![Abertura](telas/anim/abertura.gif)
+
 Na primeira vez aparecem três alvos, um de cada vez. Toque no centro de cada um. Isso só acontece uma vez.
 
 Para refazer: segure o botão **BOOT** por 1 segundo com o relógio ligado, ou use **Avançado › Calibrar o toque na tela** no painel.
@@ -163,7 +167,7 @@ O relógio usa o **horário de Brasília**. Quem mora em outro fuso pode mudar p
 | Cor das telas internas | As cores das outras 13 telas |
 | Cor dos segmentos apagados | A parte do número que não está acesa, de dia e de noite |
 | Formato, brilho e volume | 12 ou 24 horas, luz da tela e som |
-| Recado na tela | Ainda **não aparece** no relógio na versão 1.12.0, mesmo salvando |
+| Recado na tela | Ainda **não aparece** no relógio na versão 1.13.0, mesmo salvando |
 
 Toque em **Salvar** no fim.
 
@@ -408,13 +412,16 @@ curl -X POST http://relogio.local/api/settings -H "Content-Type: application/jso
 | `GET /api/bat` | Leituras da bateria em CSV |
 | `GET /api/games` | Lista os jogos, o espaço livre e se o controle está ligado |
 | `POST /api/games` | Recebe um arquivo `.nes` |
+| `POST /api/games/cmd` | `{"find":true}` procura o controle, `{"intro":-1}` toca a abertura |
 | `POST /api/restart` | Reinicia |
 
 O código está comentado e dividido por assunto em [`firmware/src`](../firmware/src). A página [O código por dentro](CODIGO.md) explica como o operário funciona.
 
 ## 16. Jogos e controle sem fio
 
-O relógio roda jogos de NES, com som. Os arquivos ficam na memória dele, sem cartão.
+O relógio roda jogos de NES, com som. Os arquivos ficam na memória dele ou em um cartão microSD.
+
+O atalho é o ícone de controle, no canto esquerdo. O ponto verde nele mostra que o controle está ligado.
 
 | Atalho na tela da hora | Lista de jogos | Jogando |
 |---|---|---|
@@ -432,8 +439,18 @@ Jogo das imagens: Zooming Secretary, de Shiru e PinWizz.
 
 O projeto já traz um jogo gratuito para testar, na pasta `jogo-livre`: o **Zooming Secretary**. Use só jogos livres ou que você tenha direito de usar. Este projeto não inclui nem indica jogos comerciais.
 
-- **Espaço:** cerca de 3,3 MB no total, com até 1 MB por jogo.
+- **Espaço:** cerca de 3,3 MB na memória do relógio, com até 1 MB por jogo.
 - **Compatibilidade:** alguns tipos de cartucho não funcionam. O painel avisa no envio.
+
+### Jogos em um cartão microSD
+
+> **Ainda não testado com um cartão de verdade.** O programa já lê o cartão, mas isso não foi conferido no aparelho. Se algo falhar, use o envio pelo painel.
+
+1. Use um cartão formatado em **FAT32**.
+2. Copie os arquivos `.nes` soltos ou para uma pasta chamada `jogos`.
+3. Coloque o cartão na placa e abra a tela **Jogos**. O relógio lê o cartão cada vez que você entra nela.
+
+Os jogos do cartão aparecem com **(SD)** no nome. O relógio nunca formata o cartão nem apaga os jogos dele. O que você salvar fica no próprio cartão, em um arquivo `.rsv` ao lado do jogo.
 
 ### Jogar
 
@@ -444,9 +461,23 @@ Abra a tela **Jogos** pelo ícone de controle na tela da hora, ou deslizando as 
 | Direcional | Anda na lista e no jogo |
 | A ou Start, na lista | Abre o jogo |
 | A e B (ou X e Y) | Botões A e B do NES |
+| R e L | A e B em turbo, sem precisar apertar várias vezes |
 | L e R juntos, ou um toque na tela | Pausa e salva onde você parou |
 
 Na pausa, escolha **continuar**, **voltar ao início do jogo** ou **salvar e sair**.
+
+### Trocar os botões do controle
+
+![Tela Controle](telas/tela-controle.png)
+
+Na tela **Jogos**, toque em **Controle**. Os 12 botões aparecem na mesma posição do controle e acendem quando você aperta.
+
+1. Toque na tela no botão que quer trocar.
+2. Aperte no controle o botão que vai fazer o papel dele. Os dois trocam de lugar.
+
+**Padrão** desfaz as trocas e **Procurar** chama o controle de novo. O painel do relógio tem as mesmas opções, no cartão **Jogos**:
+
+![Botões do controle no painel](telas/painel-controle.png)
 
 ### O que muda enquanto você joga
 
@@ -459,7 +490,8 @@ Na pausa, escolha **continuar**, **voltar ao início do jogo** ou **salvar e sai
 
 | O que acontece | O que fazer |
 |---|---|
-| Aparece "LIGUE O CONTROLE" | Ligue a chave do controle e espere alguns segundos. O relógio só procura o controle na tela Jogos |
+| Aparece "PROCURANDO CONTROLE" | Ligue a chave do controle e espere alguns segundos. Se não vier, toque em **Controle** e depois em **Procurar**. Fora da tela Jogos, o relógio só procura sozinho quando está carregando |
+| O jogo do cartão não aparece | Confira se o cartão está em FAT32 e saia e entre de novo na tela Jogos |
 | O controle para de responder no meio do jogo | É uma falha conhecida. Desligue e ligue a chave do controle |
 | "Tipo de cartucho não aceito" | O emulador não roda esse jogo |
 | "Memória cheia" | Apague um jogo no painel. O que estava salvo dele também é apagado |

@@ -27,7 +27,8 @@ Veja como fazer em [Controle sem fio](CONTROLE.md).
 |---|---|---|
 | ![Atalho](telas/hora-atalho-jogos.png)<br>Atalho na hora | ![Jogos](telas/tela-jogos.png)<br>Lista | ![Jogo](telas/jogo-exemplo.png)<br>Zooming Secretary, de Shiru e PinWizz |
 
-![Jogos no painel](telas/painel-jogos.png)
+| ![Tela Controle](telas/tela-controle.png)<br>Troca dos botões do controle | ![Jogos no painel](telas/painel-jogos.png)<br>Jogos no painel |
+|---|---|
 
 ## Em 3D
 
@@ -40,7 +41,11 @@ Abra o [modelo 3D](3d/relogio.stl) para girar com o mouse.
 
 ## As telas
 
-As imagens abaixo são do firmware, versões **1.9.2** e **1.12.0**, geradas a partir do código do relógio, com dados de exemplo.
+As imagens abaixo são do firmware, versões **1.9.2** a **1.13.0**. A maioria foi gerada a partir do código do relógio, com dados de exemplo. A abertura, a tela Controle, a lista de jogos e o atalho foram tirados do próprio relógio.
+
+## Ao ligar
+
+![A abertura TIUDIY CLOCK](telas/anim/abertura.gif)
 
 ## Montando a hora
 

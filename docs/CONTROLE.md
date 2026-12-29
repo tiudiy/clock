@@ -79,7 +79,9 @@ Leia também os [cuidados com as células](MONTAGEM.md#antes-de-copiar-cuidado-c
 |---|---|
 | O controle para de responder | É uma **falha conhecida**, ainda sem correção testada. Desligue e ligue a chave |
 | O monitor mostra "controle nao encontrado" | Confira os 4 fios. O controle também pode não ser de baixa velocidade, e aí não funciona no C3 |
-| O relógio mostra "LIGUE O CONTROLE" | Fique na tela Jogos e chegue mais perto. O controle procura o relógio em todos os canais |
+| O relógio mostra "PROCURANDO CONTROLE" | Fique na tela Jogos e chegue mais perto. Se não ligar, toque em **Controle** e depois em **Procurar** |
+
+Para trocar a função dos botões, veja [a tela Controle](MANUAL.md#trocar-os-botões-do-controle) no manual.
 
 O programa também tem uma versão que lê os botões soldados direto no C3 (`pio run -e botoes`). Ela compila, mas não foi testada.
 
