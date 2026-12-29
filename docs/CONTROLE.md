@@ -8,6 +8,10 @@ Um controle USB comum, no formato do Super Nintendo, virou um controle sem fio p
 
 Não precisa abrir o controle. Só o cabo é cortado.
 
+![O controle se desmontando](3d/controle-desmontando.gif)
+
+O modelo em 3D foi desenhado a partir dessas fotos, então a posição das peças é aproximada.
+
 ## Como funciona
 
 1. O C3 lê o controle por USB, **por programa**, porque ele não tem essa função no chip. Isso só serve para controles USB de baixa velocidade.
@@ -17,6 +21,8 @@ Não precisa abrir o controle. Só o cabo é cortado.
 Medido com as placas perto uma da outra: **1,5 ms** de atraso médio no envio, 3,7 ms no pior caso, e nenhuma perda em 350 mensagens. A leitura do controle soma mais alguns milésimos.
 
 ## Peças
+
+![Cada peça do controle, separada](3d/controle-pecas.png)
 
 | Qtd | Peça | Observação |
 |---|---|---|

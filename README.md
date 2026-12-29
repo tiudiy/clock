@@ -20,6 +20,8 @@ Todas as fotos estão na [montagem](docs/MONTAGEM.md).
 |---|---|---|
 | ![Controle sem fio](docs/fotos/controle-frente.jpg) | ![ESP32-C3, carregador e bateria](docs/fotos/controle-atras.jpg) | ![Jogo no relógio](docs/telas/jogo-exemplo.png) |
 
+![O controle em 3D, com as peças se separando](docs/3d/controle-desmontando.gif)
+
 O relógio ganhou um emulador de NES, e um controle USB comum virou sem fio com um ESP32-C3. Veja [como jogar](docs/MANUAL.md#16-jogos-e-controle-sem-fio) e [como fazer o controle](docs/CONTROLE.md). Jogo da imagem: Zooming Secretary, de Shiru e PinWizz.
 
 ## Por dentro

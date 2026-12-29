@@ -15,6 +15,10 @@
 | ![Controle de frente](fotos/controle-frente.jpg) | ![Montagem por trás](fotos/controle-atras.jpg) |
 | ![Módulo de carga, C3 e chave](fotos/controle-montagem.jpg) | ![Detalhe da ligação](fotos/controle-ligacao.jpg) |
 
+| Em 3D, desmontando | As peças |
+|---|---|
+| ![O controle em 3D, desmontando](3d/controle-desmontando.gif) | ![Peças do controle](3d/controle-pecas.png) |
+
 Veja como fazer em [Controle sem fio](CONTROLE.md).
 
 ## Jogos
