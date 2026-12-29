@@ -1,5 +1,13 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle sem fio · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html">Como foi montado</a><a href="controle.html" aria-current="page">Controle sem fio</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><main class="texto"><h1 id="controle-sem-fio">Controle sem fio</h1>
-<p>Um controle USB comum, no formato do Super Nintendo, virou um controle sem fio para jogar no relógio. Quem faz isso é uma plaquinha <strong>ESP32-C3 Super Mini</strong>, presa atrás dele: ela lê o controle pelo próprio fio USB dele e manda os botões pelo ar para o relógio.</p>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle sem fio · Relógio Construtor</title><meta property="og:image" content="https://tiudiy.github.io/clock/capa.jpg"><link rel="icon" href="icone.png"><link rel="stylesheet" href="estilo.css"></head><body><nav aria-label="Páginas"><a href="index.html">Relógio</a><a href="manual.html">Manual</a><a href="montagem.html">Como foi montado</a><a href="controle.html" aria-current="page">Controle sem fio</a><a href="codigo.html">O código por dentro</a><a href="galeria.html">Galeria</a><a href="index.html#baixar">Baixar</a></nav><header id="topo">
+  <h1>Controle sem fio</h1>
+  <p>Gire, aperte os botões e desmonte para ver cada peça.</p>
+  <div id="palco"><span id="espera">Carregando o 3D…</span></div>
+  <div class="chao">
+    <p id="dica" aria-live="polite">Arraste para os lados para girar. Toque nos botões para apertar.</p>
+    <div class="botoes"><button type="button" id="desmontar" aria-pressed="false">Desmontar</button><button type="button" id="lado">Ver por trás</button><a class="bt sol" href="#peças">Fazer o meu</a></div>
+  </div>
+</header>
+<main class="texto"><p>Um controle USB comum, no formato do Super Nintendo, virou um controle sem fio para jogar no relógio. Quem faz isso é uma plaquinha <strong>ESP32-C3 Super Mini</strong>, presa atrás dele: ela lê o controle pelo próprio fio USB dele e manda os botões pelo ar para o relógio.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -21,6 +29,7 @@
 </ol>
 <p>Medido com as placas perto uma da outra: <strong>1,5 ms</strong> de atraso médio no envio, 3,7 ms no pior caso, e nenhuma perda em 350 mensagens. A leitura do controle soma mais alguns milésimos.</p>
 <h2 id="peças">Peças</h2>
+<p><img loading="lazy" src="docs/3d/controle-pecas.png" alt="Cada peça do controle, separada"></p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -145,4 +154,4 @@
 <p>O programa também tem uma versão que lê os botões soldados direto no C3 (<code>pio run -e botoes</code>). Ela compila, mas não foi testada.</p>
 <h2 id="licença">Licença</h2>
 <p>O programa do controle usa a biblioteca <a href="https://github.com/tobozo/ESP32-USB-Soft-Host">ESP32-USB-Soft-Host</a> e tem licença AGPL 3, diferente do resto do projeto.</p>
-</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/" data-goatcounter-click="instagram">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Emulador Nofrendo (GPL 2). Jogo de exemplo: Zooming Secretary, de Shiru e PinWizz (CC BY). Leitura do controle: ESP32-USB-Soft-Host (AGPL 3). Fontes Pixelify Sans e Figtree (OFL).</p></footer></body></html>
+</main><footer><p><b>Relógio Construtor</b>, um projeto <a href="https://www.instagram.com/tiudiy/" data-goatcounter-click="instagram">@tiudiy</a>. Dúvidas ou montou o seu? Mande mensagem no Instagram.</p><p>Licença MIT. Partes inspiradas no Sulphon OS v13, de Ishaan (MIT). Clima: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) e observações METAR de <a href="https://aviationweather.gov/">aviationweather.gov</a>. 3D com three.js (MIT). Emulador Nofrendo (GPL 2). Jogo de exemplo: Zooming Secretary, de Shiru e PinWizz (CC BY). Leitura do controle: ESP32-USB-Soft-Host (AGPL 3). Fontes Pixelify Sans e Figtree (OFL).</p></footer><script type="module" src="js/controle-app.js"></script></body></html>

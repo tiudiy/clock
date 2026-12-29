@@ -328,7 +328,7 @@ export class Stage extends Emitter {
 
   update(dt, t) {
     if (!this.ok) return;
-    if (this.os.novo) { this.tex.needsUpdate = true; this.os.novo = false; }
+    if (this.os?.novo) { this.tex.needsUpdate = true; this.os.novo = false; }
     // Explosão suave
     this.explode = damp(this.explode, this.explodeT, 5, dt);
     for (const g of Object.values(this.parts)) {
@@ -347,6 +347,11 @@ export class Stage extends Emitter {
       this.controls.target.lerp(new THREE.Vector3(v.x, v.y, 0), 1 - Math.exp(-3 * dt));
     }
     this.controls.update();
+    this.animar(dt, t);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  animar(dt, t) {
     // LED da placa pulsando; filamento aceso enquanto o botão está apertado; cone vibrando com o som
     const pulse = 1.6 + Math.sin(t * 2) * 0.4 + this.ledBoost * 6;
     this.boardLed.material.emissiveIntensity = pulse; this.ledLight.intensity = pulse * 1.6;
@@ -357,6 +362,5 @@ export class Stage extends Emitter {
     this.micLevel = this.micLevel ?? 0;
     this.micRing.material.opacity = clamp(this.micLevel * 2, 0, 0.9);
     this.micRing.scale.setScalar(1 + this.micLevel * 1.5);
-    this.renderer.render(this.scene, this.camera);
   }
 }
