@@ -276,7 +276,7 @@ export class Stage extends Emitter {
   bindPointer() {
     const el = this.renderer.domElement;
     const toNdc = (e) => { const r = el.getBoundingClientRect(); this.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
-    const hitScreen = () => { this.ray.setFromCamera(this.ndc, this.camera); const h = this.ray.intersectObject(this.screen)[0]; return h ? { x: h.uv.x * SW, y: (1 - h.uv.y) * SH } : null; };
+    const hitScreen = () => { this.ray.setFromCamera(this.ndc, this.camera); const h = this.ray.intersectObjects(Object.values(this.parts), true).find((x) => !x.object.isSprite); return h?.object === this.screen ? { x: h.uv.x * SW, y: (1 - h.uv.y) * SH } : null; };
     const hitButton = () => {   // o que está na frente, sob o ponteiro, é a tampa amarela?
       this.ray.setFromCamera(this.ndc, this.camera);
       let o = this.ray.intersectObjects(Object.values(this.parts), true).find((h) => !h.object.isSprite)?.object;

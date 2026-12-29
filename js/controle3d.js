@@ -152,3 +152,33 @@ export class Controle extends Stage {
     this.colaMat.opacity = 0.42 * Math.max(0, 1 - this.explode * 4); this.cola.visible = this.colaMat.opacity > 0.01;
   }
 }
+
+// Põe o controle inteiro, pousado na mesa, dentro da cena do relógio (página inicial). Vira mais uma peça dela.
+// arruma(largo): lado a lado em tela larga; em tela estreita, o controle fica deitado na frente do relógio.
+export function controleNaMesa(st) {
+  const c = Object.create(Controle.prototype);
+  Object.assign(c, { root: new THREE.Group(), parts: {}, scene: { add() {} }, explode: 0, apertado: null });
+  c.build();
+  for (const p of Object.values(c.parts)) delete p.userData.key;          // aqui ele conta como uma peça só
+  const g = st.part('joystick', [0, 0, 0]), apoio = new THREE.Group();
+  apoio.rotation.order = 'YXZ'; c.root.position.set(0, 0, 0); apoio.add(c.root); g.add(apoio);
+  const s = st.shadow.clone(); s.position.y = -3.47; g.add(s);
+  const centro = new THREE.Vector3();
+  c.arruma = (largo) => {
+    const [x, z, deita, gira] = largo ? [12.3, 1.5, 0.3, -0.45] : [0.3, 13.6, 1.25, -0.12];
+    apoio.position.set(x, -0.25, z); apoio.rotation.set(-deita, gira, 0); s.position.x = x; s.position.z = z;
+    centro.set(largo ? -6.4 : 0, 0, largo ? 0 : -5.5);
+  };
+  // ao desmontar o relógio, o controle sai de cena e o relógio volta para o meio
+  c.quadro = (dt) => { const k = Math.max(0, 1 - st.explode * 1.7); c.animar(dt); apoio.scale.setScalar(Math.max(k, 0.001)); s.scale.set(1.25 * k + 0.001, 0.85 * k + 0.001, 1); g.visible = k > 0.01; st.root.position.copy(centro).multiplyScalar(1 - st.explode); };
+  const el = st.renderer.domElement, ndc = new THREE.Vector2(), ray = new THREE.Raycaster(); let ini = null;
+  el.addEventListener('pointerdown', (e) => { ini = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener('pointerup', (e) => {
+    if (!ini || Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 8) return;
+    const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, st.camera);
+    let o = ray.intersectObjects(Object.values(st.parts), true).find((h) => !h.object.isSprite)?.object, b = null, dele = false;
+    while (o) { if (o.userData.botao) b = o; if (o === g) dele = true; o = o.parent; }
+    if (dele && g.visible) { if (b) { c.apertado = b; setTimeout(() => (c.apertado = null), 160); } st.emit('joystick', b?.userData.botao); }
+  });
+  c.grupo = g; return c;
+}

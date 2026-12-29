@@ -75,3 +75,4 @@ footer{background:#0c122a;color:#dfe8f5;padding:36px max(5vw,18px);font-size:15p
 .nomes{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;overflow:hidden}.nomes.on{opacity:1}
 .nomes button{position:absolute;left:0;top:0;min-height:0;padding:7px 10px;font-size:14px;border-radius:8px;white-space:nowrap}.nomes.on button{pointer-events:auto}
 @media(max-width:600px){.nomes button{font-size:13px;padding:6px 8px}}
+#dica a{color:inherit}
