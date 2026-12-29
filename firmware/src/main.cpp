@@ -46,6 +46,7 @@ String ascii(const String& in) {
 }
 
 // ─── LED do farol ─────────────────────────────────────────────────────────
+static void pushFrame();
 static void led(uint32_t rgb, float k) { neopixelWrite(PIN_RGB, (uint8_t)(((rgb >> 16) & 255) * k), (uint8_t)(((rgb >> 8) & 255) * k), (uint8_t)((rgb & 255) * k)); }
 static void gameLed();
 static void updateLed() {
@@ -154,6 +155,7 @@ static void gameLed() {
   games::ledRgb = (uint32_t)(R * k * 255) << 16 | (uint32_t)(G * k * 255) << 8 | (uint32_t)(U * k * 255);
   if (games::ledTest) led(games::ledRgb, 1);
 }
+#include "intro.h"
 #include "sim.h"
 
 static void goPage(int p) { p = (p + NPAGES) % NPAGES; if (p == page) return; page = p; audio::sfx("tap"); }
@@ -277,7 +279,7 @@ static void pgSystem() {
   rowv(166, Y + 150, "PSRAM", String(ESP.getFreePsram() / 1024) + "K", gr);
   fb.fillRect(8, Y + 180, 304, 2, cy);
   uint32_t up = millis() / 1000; px::ptxt(fb, "LIGADO " + String(up / 3600) + ":" + pad2(up / 60 % 60) + ":" + pad2(up % 60), 8, Y + 190, wh, 1);
-  px::ptxt(fb, "FW 1.12.0", 312, Y + 190, wh, 1, top_right);
+  px::ptxt(fb, "FW 1.13.0", 312, Y + 190, wh, 1, top_right);
   px::ptxt(fb, simOn ? String("MODO SIMULACAO") : net::apMode ? String("MODO CONFIGURACAO") : (WiFi.status() == WL_CONNECTED ? String("CONECTADO ") + S.ssid : String("SEM WI-FI")), 8, Y + 202, net::apMode && !simOn ? C(0xffa81e) : gr, 1);
 }
 static void pgDetails() {   // Detalhes do tempo em pixel: agora, próximas horas, vento, UV, umidade e chuva
@@ -345,7 +347,7 @@ static void pgAgenda() {   // Agenda em pixel: próximo compromisso, lista de ho
   if (hist.empty()) px::ptxt(fb, "NENHUM AVISO", 166, Y + 98, px::uiDim(), 1);
 }
 static void pgSettings() {
-  int Y = SB; px::uiBg(fb, Y, "", "FW 1.12.0");
+  int Y = SB; px::uiBg(fb, Y, "", "FW 1.13.0");
   String url = net::apMode ? "http://" + net::ip : String("relogio.local");
   px::ptxt(fb, "PAINEL NO CELULAR OU PC:", 8, Y + 24, px::uiSub(), 1);
   px::ptxt(fb, url, 8, Y + 34, px::acc(), 2);
@@ -427,7 +429,7 @@ static void applyPanel() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println("\n[relogio] Relogio Construtor 1.12.0");
+  Serial.println("\n[relogio] Relogio Construtor 1.13.0");
   esp_task_wdt_init(20, true);   // conexões seguras seguidas (clima, Spotify) com um envio de jogo ocupam o núcleo 0 por mais de 5 s
   loadSettings(); applyTheme();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, 400000);
@@ -440,19 +442,17 @@ void setup() {
   prevFrame = (uint16_t*)ps_malloc(SW * SH * 2);
   if (prevFrame) memset(prevFrame, 0xA5, SW * SH * 2);
   Serial.printf("[relogio] PSRAM livre: %u\n", ESP.getFreePsram());
-  // Tela de abertura
-  vgrad(fb, 0, 0, SW, SH, P.bgTop, P.bgBot);
-  txt(fb, "Relogio Construtor", 160, 92, P.txt, 1, top_center);
-  txt(fb, S.ssid.length() ? "conectando em " + S.ssid + "..." : String("iniciando..."), 160, 124, P.sub, 0, top_center);
-  txt(fb, "projeto Tiudiy", 160, 210, P.dim, 0, top_center);
-  pushFrame();
   agenda::load();
   if (!agenda::lock) agenda::lock = xSemaphoreCreateMutex();
   audio::volume = S.volume; audio::begin();
+  net::early();                 // o Wi-Fi vai conectando enquanto a abertura passa
+  { esp_reset_reason_t r = esp_reset_reason();   // depois de uma falha, volta direto e sem barulho
+    if (r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT || r == ESP_RST_BROWNOUT) { intro::frame(fb, intro::END); pushFrame(); }
+    else intro::play(true, []() { int x, y; return S.tpCal && readTouch(x, y); }); }
+  px::ptxt(fb, S.ssid.length() ? "CONECTANDO..." : "INICIANDO...", 160, 226, C(0x8a9ad0), 1, top_center); pushFrame();
   net::onSettingsChanged = []() { scene::dirty = true; applyTheme(); applyPanel(); lcd.setBrightness(S.bright * 255 / 100); audio::setVolume(S.volume); setenv("TZ", S.tz.c_str(), 1); tzset(); };
   games::begin(); games::routes();
   net::begin();
-  audio::sfx("yay");
   if (!S.tpCal) startCalib();   // primeira vez: calibra o toque
   if (sim::saved()) sim::start();   // estava em simulação quando a energia caiu: continua
 }
@@ -480,6 +480,8 @@ void loop() {
     return;
   }
   if (net::wantCalib) { net::wantCalib = false; startCalib(); }
+  if (intro::ask == -1) { intro::ask = -2; games::pause(); intro::play(true, nullptr); }
+  if (intro::ask >= 0) { intro::frame(fb, intro::ask / 1000.0f); pushFrame(); delay(30); return; }
   if (calStep >= 0) { calibLoop(); pushFrame(); delay(16); return; }
   // Toque
   static bool wasDown = false; int tx = 0, ty = 0;

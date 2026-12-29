@@ -30,6 +30,14 @@
 #define PIN_BAT_ADC  9
 #define PIN_BOOT     0
 
+// Cartão microSD (SDIO)
+#define PIN_SD_CLK   38
+#define PIN_SD_CMD   40
+#define PIN_SD_D0    39
+#define PIN_SD_D1    41
+#define PIN_SD_D2    48
+#define PIN_SD_D3    47
+
 // Tela virtual
 #define SW 320
 #define SH 240

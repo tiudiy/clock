@@ -13,6 +13,7 @@ static volatile uint16_t rawMask = 0;
 static volatile uint32_t lastMs = 0, packets = 0, missed = 0;
 static volatile bool seen = false;
 static uint8_t lastSeq = 0, padMac[6];
+static volatile uint32_t hellos = 0; static uint32_t restarts = 0;   // para entender uma falha de conexão
 // Medição de atraso (só para o teste): ida e volta em microssegundos.
 static volatile uint16_t pingId = 0;
 static volatile bool pingOpen = false;
@@ -24,6 +25,7 @@ static void handle(const uint8_t* mac, const uint8_t* data, int len) {
   PadMsg m; memcpy(&m, data, sizeof m);
   if (m.magic != PAD_MAGIC) return;
   if (m.type == PAD_HELLO) {
+    hellos = hellos + 1;
     if (!esp_now_is_peer_exist(mac)) {
       esp_now_peer_info_t p = {}; memcpy(p.peer_addr, mac, 6); p.channel = 0; p.ifidx = WiFi.getMode() == WIFI_MODE_AP ? WIFI_IF_AP : WIFI_IF_STA; p.encrypt = false;
       if (esp_now_add_peer(&p) != ESP_OK) return;
@@ -44,10 +46,23 @@ static void onRecv(const esp_now_recv_info_t* i, const uint8_t* d, int n) { hand
 static void onRecv(const uint8_t* mac, const uint8_t* d, int n) { handle(mac, d, n); }
 #endif
 
+static const uint8_t ALL[6] = {255, 255, 255, 255, 255, 255};
+static wifi_interface_t ifx() { return WiFi.getMode() == WIFI_MODE_AP ? WIFI_IF_AP : WIFI_IF_STA; }
 static bool begin() {
-  esp_wifi_set_ps(WIFI_PS_NONE);            // com economia de energia ligada, o rádio dorme e perde mensagens
-  return esp_now_init() == ESP_OK && esp_now_register_recv_cb(onRecv) == ESP_OK;
+  WiFi.setSleep(WIFI_PS_NONE);              // com economia de energia ligada, o rádio dorme e perde mensagens
+  if (esp_now_init() != ESP_OK || esp_now_register_recv_cb(onRecv) != ESP_OK) return false;
+  esp_now_peer_info_t p = {}; memcpy(p.peer_addr, ALL, 6); p.channel = 0; p.ifidx = ifx(); p.encrypt = false;
+  return esp_now_add_peer(&p) == ESP_OK;
 }
+// Começa do zero, como se o relógio tivesse acabado de ligar
+static bool restart() { restarts++; esp_now_deinit(); return begin(); }
+// O relógio também chama: o controle que está procurando aceita este convite em qualquer canal que consiga ouvir
+static void call() {
+  uint8_t ch = 0; wifi_second_chan_t s2; if (esp_wifi_get_channel(&ch, &s2) != ESP_OK) return;
+  PadMsg r = {PAD_MAGIC, PAD_WELCOME, 0, ch}; esp_now_send(ALL, (const uint8_t*)&r, sizeof r);
+}
+// Garante que o rádio não voltou a dormir (reconectar no Wi-Fi pode religar a economia)
+static void awake() { wifi_ps_type_t t; if (esp_wifi_get_ps(&t) == ESP_OK && t != WIFI_PS_NONE) esp_wifi_set_ps(WIFI_PS_NONE); }
 static bool connected() { return seen && millis() - lastMs < 1500; }
 static void ping() {                        // chamar a cada 100 ms
   if (!connected()) { pingOpen = false; return; }

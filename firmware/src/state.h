@@ -9,6 +9,7 @@
 static const uint32_t OFF_DAY_DEF = 0x5f8fcc, OFF_DAY_EDGE = 0x4b7cba, OFF_NIGHT_DEF = 0x0a1d24;
 
 struct Settings {
+  uint8_t padMap[12] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };   // botão que cada botão do controle representa (games.h)
   String ssid, pass;
   String city = "Uberlandia";
   float lat = -18.919f, lon = -48.277f;
@@ -58,6 +59,7 @@ void loadSettings() {
   S.lcdInvert = prefs.getBool("lcdInvB", false);
   S.lcdBGR = prefs.getBool("lcdBgr", false);
   S.spId = prefs.getString("spId", ""); S.spSec = prefs.getString("spSec", ""); S.spRef = prefs.getString("spRef", ""); S.spBanner = prefs.getBool("spBan", false);
+  { uint8_t m[12]; int seen = 0; if (prefs.getBytesLength("padKey") == 12 && prefs.getBytes("padKey", m, 12) == 12) { for (uint8_t v : m) if (v < 12) seen |= 1 << v; if (seen == 0xFFF) memcpy(S.padMap, m, 12); } }
   S.offDay = prefs.getInt("offDay", -1); S.offNight = prefs.getInt("offNight", -1);
   prefs.end();
 }
@@ -75,6 +77,7 @@ void saveSettings() {
   prefs.putBool("lcdInvB", S.lcdInvert);
   prefs.putBool("lcdBgr", S.lcdBGR);
   prefs.putString("spId", S.spId); prefs.putString("spSec", S.spSec); prefs.putString("spRef", S.spRef); prefs.putBool("spBan", S.spBanner);
+  prefs.putBytes("padKey", S.padMap, 12);
   prefs.putInt("offDay", S.offDay); prefs.putInt("offNight", S.offNight);
   prefs.end();
 }

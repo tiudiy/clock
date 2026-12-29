@@ -55,12 +55,16 @@ static void startAP() {
   Serial.printf("[wifi] modo configuracao: rede %s canal 6 ip %s softAP=%s mac=%s\n", AP_NAME, ip.c_str(), ok ? "ok" : "FALHOU", WiFi.softAPmacAddress().c_str());
 }
 
+static bool begun = false;
+static void early() {
+  if (!S.ssid.length()) return;
+  WiFi.persistent(false); WiFi.mode(WIFI_STA); WiFi.setHostname(MDNS_NAME); WiFi.begin(S.ssid.c_str(), S.pass.c_str()); begun = true;
+}
 static bool connectWifi(uint32_t timeoutMs = 15000) {
   if (!S.ssid.length()) return false;
-  WiFi.persistent(false);
-  WiFi.mode(WIFI_STA); WiFi.setHostname(MDNS_NAME);
   Serial.printf("[wifi] conectando em %s...\n", S.ssid.c_str());
-  WiFi.begin(S.ssid.c_str(), S.pass.c_str());
+  if (!begun) early();
+  begun = false;
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < timeoutMs) delay(200);
   if (WiFi.status() != WL_CONNECTED) { Serial.printf("[wifi] nao conectou (status %d)\n", WiFi.status()); WiFi.disconnect(true); return false; }
@@ -258,7 +262,7 @@ static String stateJson() {
   for (auto& n : agenda::history) { JsonObject o = hi.add<JsonObject>(); o["src"] = n.src; o["t"] = n.title; o["msg"] = n.msg; o["at"] = n.at; }
   JsonObject st = d["status"].to<JsonObject>();
   st["ip"] = ip; st["ap"] = apMode; st["rssi"] = WiFi.RSSI(); st["ntfy"] = ntfyStatus; st["ics"] = icsStatus; st["temp"] = W.temp; st["wx"] = W.kind; st["wcode"] = W.code; st["rainMM"] = W.rainMM; st["wxSrc"] = W.src; st["wxStn"] = W.stn; st["wxAge"] = W.obsAge; st["forceWx"] = forceWx;
-  st["time"] = pad2(NOW.tm_hour) + ":" + pad2(NOW.tm_min); st["heap"] = ESP.getFreeHeap(); st["psram"] = ESP.getFreePsram(); st["fw"] = "1.12.0"; st["sim"] = (bool)simOn;
+  st["time"] = pad2(NOW.tm_hour) + ":" + pad2(NOW.tm_min); st["heap"] = ESP.getFreeHeap(); st["psram"] = ESP.getFreePsram(); st["fw"] = "1.13.0"; st["sim"] = (bool)simOn;
   st["bat"] = bat::pct; st["batV"] = roundf(bat::volts * 100) / 100; st["batPinMv"] = bat::pinMv; st["chg"] = bat::chg.on; st["usb"] = bat::usb;
   s["spId"] = S.spId; s["spSec"] = S.spSec.length() > 0; s["spOk"] = S.spRef.length() > 0; s["spBan"] = S.spBanner;
   { spot::Now n = spot::snap(); JsonObject sp = d["spotify"].to<JsonObject>(); sp["status"] = spot::status; sp["playing"] = n.playing; sp["title"] = n.title; sp["artist"] = n.artist; sp["prog"] = spot::progress(n); sp["dur"] = n.dur; sp["vol"] = n.vol; sp["cmd"] = spot::lastCmd; sp["noScope"] = (bool)spot::noScope; sp["redirect"] = spot::REDIRECT; sp["scopes"] = spot::SCOPES; }

@@ -40,9 +40,12 @@ code{background:#0006;padding:2px 6px;border-radius:6px;font-size:12px;word-brea
 <label>Tipo<select id="evA"><option value=0>lembrete</option><option value=1>alarme</option></select></label></div>
 <div class="btns"><button class="p" onclick="addEv()">Adicionar</button></div><ul id="evs"></ul><ul id="cal"></ul></div>
 
-<div class="card"><h2>Jogos</h2><div class="sub">Jogos de NES (.nes) guardados na memória do relógio, sem cartão. Se o arquivo vier em .zip, abra o .zip antes. <span id="gmSt"></span></div>
+<div class="card"><h2>Jogos</h2><div class="sub">Jogos de NES (.nes), na memória do relógio ou no cartão SD. Os do botão abaixo vão para a memória. No cartão (FAT32), ponha os arquivos soltos ou numa pasta chamada jogos e abra a tela Jogos do relógio. Se vierem em .zip, abra o .zip antes. <span id="gmSt"></span></div>
 <ul id="gms"></ul><input id="gmF" type="file" accept=".nes" multiple style="display:none" onchange="gmUp(this.files)">
-<div class="btns"><button class="p" id="gmB" onclick="$('gmF').click()">Enviar jogo</button></div></div>
+<div class="btns"><button class="p" id="gmB" onclick="$('gmF').click()">Enviar jogo</button></div>
+<h2 style="margin-top:22px">Controle</h2><div class="sub"><span id="pdSt"></span> Escolha qual botão do controle faz o papel de cada um; se ele já estiver em uso, os dois trocam. No relógio, em Jogos &gt; Controle, é só tocar no botão da tela e apertar o do controle. Nos jogos de NES, X e Y repetem A e B, L e R são B e A em turbo, e L com R pausa.</div>
+<div class="row" id="pdM"></div>
+<div class="btns"><button class="p" onclick="pdSave()">Salvar botões</button><button onclick="pdPut([0,1,2,3,4,5,6,7,8,9,10,11]);pdSave()">Voltar ao padrão</button><button onclick="gmCmd({find:true});toast('procurando o controle')">Procurar controle</button></div></div>
 
 <div class="card"><h2>Integrações</h2>
 <label>Calendário (endereço secreto iCal do Google Agenda, Outlook ou iCloud)<input id="ics" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"></label>
@@ -132,9 +135,14 @@ function render(){
 }
 function load(){fetch('/api/state').then(r=>r.json()).then(j=>{ST=j;render()}).catch(()=>{})}
 load();setInterval(load,5000);
-let GM=[];
-function games(){return fetch('/api/games').then(r=>r.json()).then(g=>{GM=g.files;$('gmSt').textContent=(g.free/1048576).toFixed(1).replace('.',',')+' MB livres.'+(g.running?' Jogando agora: '+g.cur.slice(0,-4)+'.':'');
- $('gms').innerHTML=GM.map((f,i)=>`<li><span>${esc(f.n.slice(0,-4))}</span><small>${Math.ceil(f.s/1024)} KB${f.sav?' · salvo':''}</small><button onclick="gmCmd({play:GM[${i}].n})">Jogar</button><button onclick="if(confirm('Apagar '+GM[${i}].n.slice(0,-4)+' e o que foi salvo nele?'))gmCmd({del:GM[${i}].n})">✕</button></li>`).join('')}).catch(()=>{})}
+let GM=[],PD=0;const PB=['Cima','Baixo','Esquerda','Direita','A','B','X','Y','L','R','Select','Start'];
+$('pdM').innerHTML=PB.map((b,i)=>`<label>${b}<select id="pd${i}" onchange="pdSwap(${i})">${PB.map((f,j)=>`<option value=${j}>botão ${f}</option>`).join('')}</select></label>`).join('');
+function pdPut(m){PD=[];m.forEach((v,i)=>PD[v]=i);PD.forEach((p,v)=>$('pd'+v).value=p)}
+function pdSwap(v){const n=+$('pd'+v).value,o=PD.indexOf(n);PD[o]=PD[v];PD[v]=n;$('pd'+o).value=PD[o]}
+function pdSave(){const m=[];PD.forEach((p,v)=>m[p]=v);post('/api/games/cmd',{map:m}).then(()=>toast('botões salvos')).catch(()=>toast('o relógio não respondeu'))}
+function games(){return fetch('/api/games').then(r=>r.json()).then(g=>{GM=g.files;$('gmSt').textContent=(g.free/1048576).toFixed(1).replace('.',',')+' MB livres.'+(g.card?' Cartão SD lido.':' Sem cartão SD.')+(g.running?' Jogando agora: '+g.curT+'.':'');
+ $('pdSt').textContent=g.pad?'Controle ligado.':g.seeking?'Procurando o controle…':'Controle desligado. Ligue e abra a tela Jogos.';if(!PD)pdPut(g.map);
+ $('gms').innerHTML=GM.map((f,i)=>`<li><span>${esc(f.t)}</span><small>${f.sd?'cartão SD':Math.ceil(f.s/1024)+' KB'}${f.sav?' · salvo':''}</small><button onclick="gmCmd({play:GM[${i}].n})">Jogar</button>${f.sd?'':`<button onclick="if(confirm('Apagar '+GM[${i}].t+' e o que foi salvo nele?'))gmCmd({del:GM[${i}].n})">✕</button>`}</li>`).join('')}).catch(()=>{})}
 function gmCmd(b){post('/api/games/cmd',b).then(()=>setTimeout(games,600)).catch(()=>toast('o relógio não respondeu'))}
 async function gmUp(fs){$('gmB').disabled=true;for(const f of fs){$('gmB').textContent='Enviando '+f.name+'…';const d=new FormData();d.append('f',f,f.name);
  try{const r=await(await fetch('/api/games',{method:'POST',body:d})).json();if(r.ok)toast('jogo recebido');else alert(f.name+': '+r.err)}catch(e){alert(f.name+': o envio falhou')}}
