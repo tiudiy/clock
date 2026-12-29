@@ -58,7 +58,7 @@ Se o código do seu controle for outro, os botões podem sair trocados. O ajuste
 
 A célula liga no módulo de carga (B+ e B-), e a saída dele (OUT+ e OUT-) alimenta o C3 passando pela chave. O esquema exato dos fios do original ainda não está documentado, então confira cada ligação com o multímetro.
 
-- **O pino 5V do C3 é uma entrada quando ele está na bateria.** A bateria entrega de 3 a 4,2 V, e não 5 V. O controle das fotos funciona assim, mas outro pode não funcionar.
+- **Na bateria não há 5 V.** Uma célula entrega de 3 a 4,2 V. O controle das fotos funciona na bateria, mas outro pode não funcionar. Ainda não está confirmado em quais pinos do C3 ficaram a bateria e o fio vermelho no original.
 - **Desligue a chave antes de ligar o C3 no computador**, para a bateria não ficar ligada junto com o USB.
 - **Não solde direto na célula.** Prefira uma bateria pronta, com fios e proteção.
 - **Cuidado com a cola quente.** Ela prende bem, mas o bico quente não deve encostar na célula. Prenda a bateria com fita dupla face ou suporte.
