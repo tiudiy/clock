@@ -8,6 +8,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <functional>
+#include <esp_task_wdt.h>
 #include "config.h"
 #include "gfx.h"
 #include "state.h"
@@ -25,8 +26,8 @@ LGFX_Sprite fb(&lcd);
 static uint16_t* prevFrame = nullptr;
 static bld::Builder B;
 static int page = 0;
-static const int NPAGES = 13;
-static const char* PAGE_NAMES[] = { "RELOGIO", "TEMPO", "DETALHES", "FOCO", "TIMER", "CRONOMETRO", "AGENDA", "MUNDO", "CALENDARIO", "RESPIRAR", "MUSICA", "SISTEMA", "AJUSTES" };
+static const int NPAGES = 14;
+static const char* PAGE_NAMES[] = { "RELOGIO", "TEMPO", "DETALHES", "FOCO", "TIMER", "CRONOMETRO", "AGENDA", "MUNDO", "CALENDARIO", "RESPIRAR", "MUSICA", "JOGOS", "SISTEMA", "AJUSTES" };
 static float fpsNow = 0; static int8_t rssiHist[48]; static int nHist = 0;
 static uint32_t ledUntil = 0; static uint32_t ledColor = 0;
 
@@ -46,8 +47,10 @@ String ascii(const String& in) {
 
 // ─── LED do farol ─────────────────────────────────────────────────────────
 static void led(uint32_t rgb, float k) { neopixelWrite(PIN_RGB, (uint8_t)(((rgb >> 16) & 255) * k), (uint8_t)(((rgb >> 8) & 255) * k), (uint8_t)((rgb & 255) * k)); }
+static void gameLed();
 static void updateLed() {
   static uint32_t last = 0; if (millis() - last < 40) return; last = millis();
+  if (gameFocus) { gameLed(); return; }
   if (agenda::alarmOn) { led(0xff5a5a, (millis() / 300) % 2 ? 0.8f : 0.05f); return; }
   if (millis() < ledUntil) { float k = 0.15f + 0.6f * (0.5f + 0.5f * sinf(millis() / 120.0f)); led(ledColor, k); return; }
   led(P.led, B.night() ? 0.0f : 0.04f);
@@ -131,15 +134,33 @@ static void btn(int x, int y, int w, int h, const String& label, std::function<v
 }
 
 static bool ptrDown();
+static void onPointer(int type, int x, int y);
 #include "volume.h"
 #include "pages.h"
 #include "drawer.h"
+#include "games.h"
+
+// Modo jogo: cores ao acaso, com um clarão a cada 0,34 a 0,75 s e também quando se aperta um botão.
+// Nunca mais de 3 clarões por segundo, por causa de quem é sensível a luz piscando.
+// No menu e em pausa a cor só passeia, sem clarão.
+static void gameLed() {
+  static const uint32_t GAP = 340; static uint32_t t0 = 0, wait = 0; static float hue = 0, k = 0; static uint16_t was = 0;
+  uint32_t now = millis(); uint16_t b = games::keys(); bool hit = b & ~was; was = b;
+  if (!games::running) { hue += 1.2f; k += (0.15f - k) * 0.1f; }
+  else if (now - t0 >= (hit ? GAP : wait)) { t0 = now; wait = GAP + esp_random() % 410; hue += 70 + esp_random() % 220; k = 0.9f; games::ledHits++; }   // sempre bem diferente da cor anterior
+  else k = 0.12f + (k - 0.12f) * 0.78f;
+  hue = fmodf(hue, 360); float h = hue / 60, x = 1 - fabsf(fmodf(h, 2) - 1); int i = (int)h;
+  float R = i == 0 || i == 5 ? 1 : i == 1 || i == 4 ? x : 0, G = i == 1 || i == 2 ? 1 : i == 0 || i == 3 ? x : 0, U = i == 3 || i == 4 ? 1 : i == 2 || i == 5 ? x : 0;
+  games::ledRgb = (uint32_t)(R * k * 255) << 16 | (uint32_t)(G * k * 255) << 8 | (uint32_t)(U * k * 255);
+  if (games::ledTest) led(games::ledRgb, 1);
+}
 #include "sim.h"
 
 static void goPage(int p) { p = (p + NPAGES) % NPAGES; if (p == page) return; page = p; audio::sfx("tap"); }
 
 struct TouchPtr { bool down = false, consumed = false, drawer = false, vol = false; int x0 = 0, y0 = 0, x = 0, y = 0; uint32_t t0 = 0; };
 static TouchPtr ptr;
+static bool touchHold = false;
 static bool ptrDown() { return ptr.down; }
 static void onPointer(int type, int x, int y) {
   if (type == 0) {
@@ -148,7 +169,7 @@ static void onPointer(int type, int x, int y) {
     if (agenda::showing && y < SB + 58) { agenda::dismiss(); ptr.consumed = true; return; }
     if (gaveta::open) { ptr.drawer = true; gaveta::pointer(0, x, y); return; }
     if (pg::musicaOn() && pg::volMusica.down(x, y)) { ptr.vol = true; return; }
-    if (page == 0 && S.face == 0 && y > SB && !gaveta::hot(x, y) && B.pointer(0, x, y - SB)) ptr.consumed = true;
+    if (page == 0 && S.face == 0 && y > SB && !gaveta::hot(x, y) && !games::iconHot(x, y) && B.pointer(0, x, y - SB)) ptr.consumed = true;
     return;
   }
   if (!ptr.down) return;
@@ -165,6 +186,7 @@ static void onPointer(int type, int x, int y) {
     for (auto& b : buttons) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) { audio::sfx("tap"); b.fn(); return; }
     if (pg::musicaOn() && pg::volMusica.tap(x, y)) return;
     if (gaveta::hot(x, y)) { gaveta::show(); return; }
+    if (games::iconHot(x, y)) { goPage(11); return; }
     if (page == 0 && S.face == 0 && y > SB) B.tap(x, y - SB);
   }
 }
@@ -255,7 +277,7 @@ static void pgSystem() {
   rowv(166, Y + 150, "PSRAM", String(ESP.getFreePsram() / 1024) + "K", gr);
   fb.fillRect(8, Y + 180, 304, 2, cy);
   uint32_t up = millis() / 1000; px::ptxt(fb, "LIGADO " + String(up / 3600) + ":" + pad2(up / 60 % 60) + ":" + pad2(up % 60), 8, Y + 190, wh, 1);
-  px::ptxt(fb, "FW 1.9.2", 312, Y + 190, wh, 1, top_right);
+  px::ptxt(fb, "FW 1.12.0", 312, Y + 190, wh, 1, top_right);
   px::ptxt(fb, simOn ? String("MODO SIMULACAO") : net::apMode ? String("MODO CONFIGURACAO") : (WiFi.status() == WL_CONNECTED ? String("CONECTADO ") + S.ssid : String("SEM WI-FI")), 8, Y + 202, net::apMode && !simOn ? C(0xffa81e) : gr, 1);
 }
 static void pgDetails() {   // Detalhes do tempo em pixel: agora, próximas horas, vento, UV, umidade e chuva
@@ -323,7 +345,7 @@ static void pgAgenda() {   // Agenda em pixel: próximo compromisso, lista de ho
   if (hist.empty()) px::ptxt(fb, "NENHUM AVISO", 166, Y + 98, px::uiDim(), 1);
 }
 static void pgSettings() {
-  int Y = SB; px::uiBg(fb, Y, "", "FW 1.9.2");
+  int Y = SB; px::uiBg(fb, Y, "", "FW 1.12.0");
   String url = net::apMode ? "http://" + net::ip : String("relogio.local");
   px::ptxt(fb, "PAINEL NO CELULAR OU PC:", 8, Y + 24, px::uiSub(), 1);
   px::ptxt(fb, url, 8, Y + 34, px::acc(), 2);
@@ -344,7 +366,7 @@ static void drawPage(int p) {
   switch (p) {
     case 0: pgClock(); break; case 1: pgWeather(); break; case 2: pgDetails(); break; case 3: pg::focus(fb, SB); break;
     case 4: pg::timer(fb, SB); break; case 5: pg::stopwatch(fb, SB); break; case 6: pgAgenda(); break;
-    case 7: pg::world(fb, SB); break; case 8: pg::calendar(fb, SB); break; case 9: pg::breathe(fb, SB); break; case 10: pg::musica(fb, SB); break; case 11: pgSystem(); break; default: pgSettings();
+    case 7: pg::world(fb, SB); break; case 8: pg::calendar(fb, SB); break; case 9: pg::breathe(fb, SB); break; case 10: pg::musica(fb, SB); break; case 11: games::draw(fb, SB); break; case 12: pgSystem(); break; default: pgSettings();
   }
 }
 
@@ -405,7 +427,8 @@ static void applyPanel() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println("\n[relogio] Relogio Construtor 1.9.2");
+  Serial.println("\n[relogio] Relogio Construtor 1.12.0");
+  esp_task_wdt_init(20, true);   // conexões seguras seguidas (clima, Spotify) com um envio de jogo ocupam o núcleo 0 por mais de 5 s
   loadSettings(); applyTheme();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, 400000);
   pinMode(PIN_TP_RST, OUTPUT); digitalWrite(PIN_TP_RST, LOW); delay(10); digitalWrite(PIN_TP_RST, HIGH); delay(60);
@@ -427,6 +450,7 @@ void setup() {
   if (!agenda::lock) agenda::lock = xSemaphoreCreateMutex();
   audio::volume = S.volume; audio::begin();
   net::onSettingsChanged = []() { scene::dirty = true; applyTheme(); applyPanel(); lcd.setBrightness(S.bright * 255 / 100); audio::setVolume(S.volume); setenv("TZ", S.tz.c_str(), 1); tzset(); };
+  games::begin(); games::routes();
   net::begin();
   audio::sfx("yay");
   if (!S.tpCal) startCalib();   // primeira vez: calibra o toque
@@ -443,11 +467,24 @@ void loop() {
   // Botão BOOT segurado por 1 s ou pedido do painel: calibrar o toque
   static uint32_t bootDown = 0;
   if (digitalRead(0) == LOW) { if (!bootDown) bootDown = nowMs; else if (nowMs - bootDown > 1000 && calStep < 0) { startCalib(); bootDown = nowMs + 600000; } } else bootDown = 0;
+  if (games::running) {                        // jogo na tela: só o necessário do resto, entre um quadro e outro
+    static uint32_t gn = 0, gLast = 0; games::frame(); updateLed();
+    if (games::running && ++gn % 6 == 0) {
+      float gdt = min(0.3f, (nowMs - gLast) / 1000.0f); gLast = nowMs; int x, y;
+      static bool touched = true; bool t = readTouch(x, y); if (t && !touched) { games::pause(); ptr.down = false; touchHold = true; } touched = t;
+      games::focus(page == 11, t || games::keys());
+      pg::update(gdt);
+      agenda::update(gdt, [](int src) { ledColor = agenda::SRC_COL[src % agenda::NSRC]; ledUntil = millis() + 4000; });
+      if (agenda::alarmOn || net::wantCalib) games::pause();   // o alarme aparece e toca; depois é só continuar
+    }
+    return;
+  }
   if (net::wantCalib) { net::wantCalib = false; startCalib(); }
   if (calStep >= 0) { calibLoop(); pushFrame(); delay(16); return; }
   // Toque
   static bool wasDown = false; int tx = 0, ty = 0;
   bool down = readTouch(tx, ty);
+  if (touchHold) { if (down) down = false; else touchHold = false; }   // o toque que pausou o jogo não aperta um botão do menu
   if (simOn) sim::touch(down);
   else if (down && !wasDown) onPointer(0, tx, ty); else if (down) onPointer(1, tx, ty); else if (wasDown) onPointer(2, ptr.x, ptr.y);
   wasDown = down;
@@ -459,6 +496,9 @@ void loop() {
     if (audio::level > 0.22f && audio::nNotes == 0 && !simOn) blowT += dt; else blowT = max(0.0f, blowT - dt * 2);
     if (blowT > 0.6f && millis() - blowAt > 4000) { blowAt = millis(); blowT = 0; scene::gustBoost = 40; if (page == 0) B.onBlow(); } }
   // Lógica
+  games::focus(page == 11, down || games::keys());
+  games::update(page == 11);
+  if (games::running) return;   // acabou de abrir um jogo
   pg::update(dt);
   if (timeOk) { B.update(dt); scene::update(dt); }
   if (page == 0 && S.face == 0 && !B.m.sleeping && !B.m.grabbed && rnd(0, 1) < dt * 0.5f && px::musicOn())   // notinhas quando tem música
@@ -472,7 +512,7 @@ void loop() {
   buttons.clear();
   drawPage(page);
   drawStatus();
-  gaveta::draw(fb, dt);
+  gaveta::draw(fb, dt); games::icon(fb);
   px::banner(fb);
   px::alarm(fb);
   if (simOn) sim::hint(fb);

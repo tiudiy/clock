@@ -40,6 +40,10 @@ code{background:#0006;padding:2px 6px;border-radius:6px;font-size:12px;word-brea
 <label>Tipo<select id="evA"><option value=0>lembrete</option><option value=1>alarme</option></select></label></div>
 <div class="btns"><button class="p" onclick="addEv()">Adicionar</button></div><ul id="evs"></ul><ul id="cal"></ul></div>
 
+<div class="card"><h2>Jogos</h2><div class="sub">Jogos de NES (.nes) guardados na memória do relógio, sem cartão. Se o arquivo vier em .zip, abra o .zip antes. <span id="gmSt"></span></div>
+<ul id="gms"></ul><input id="gmF" type="file" accept=".nes" multiple style="display:none" onchange="gmUp(this.files)">
+<div class="btns"><button class="p" id="gmB" onclick="$('gmF').click()">Enviar jogo</button></div></div>
+
 <div class="card"><h2>Integrações</h2>
 <label>Calendário (endereço secreto iCal do Google Agenda, Outlook ou iCloud)<input id="ics" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"></label>
 <div class="sub" id="icsSt"></div>
@@ -128,6 +132,14 @@ function render(){
 }
 function load(){fetch('/api/state').then(r=>r.json()).then(j=>{ST=j;render()}).catch(()=>{})}
 load();setInterval(load,5000);
+let GM=[];
+function games(){return fetch('/api/games').then(r=>r.json()).then(g=>{GM=g.files;$('gmSt').textContent=(g.free/1048576).toFixed(1).replace('.',',')+' MB livres.'+(g.running?' Jogando agora: '+g.cur.slice(0,-4)+'.':'');
+ $('gms').innerHTML=GM.map((f,i)=>`<li><span>${esc(f.n.slice(0,-4))}</span><small>${Math.ceil(f.s/1024)} KB${f.sav?' · salvo':''}</small><button onclick="gmCmd({play:GM[${i}].n})">Jogar</button><button onclick="if(confirm('Apagar '+GM[${i}].n.slice(0,-4)+' e o que foi salvo nele?'))gmCmd({del:GM[${i}].n})">✕</button></li>`).join('')}).catch(()=>{})}
+function gmCmd(b){post('/api/games/cmd',b).then(()=>setTimeout(games,600)).catch(()=>toast('o relógio não respondeu'))}
+async function gmUp(fs){$('gmB').disabled=true;for(const f of fs){$('gmB').textContent='Enviando '+f.name+'…';const d=new FormData();d.append('f',f,f.name);
+ try{const r=await(await fetch('/api/games',{method:'POST',body:d})).json();if(r.ok)toast('jogo recebido');else alert(f.name+': '+r.err)}catch(e){alert(f.name+': o envio falhou')}}
+ $('gmB').disabled=false;$('gmB').textContent='Enviar jogo';$('gmF').value='';games()}
+games();setInterval(games,15000);
 let SEL=null;
 function bars(r){const n=r>-55?4:r>-65?3:r>-75?2:1;return '<span class=bars>'+[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}" style="height:${i*3+2}px"></i>`).join('')+'</span>'}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}

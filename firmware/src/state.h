@@ -37,9 +37,12 @@ Preferences prefs;
 // Modo simulação (sim.h): enquanto roda, S.theme/outfit/uiTheme/face mudam sozinhos. Os ajustes da pessoa
 // ficam em simKeep, e é isso que saveSettings() grava e que o painel mostra.
 volatile bool simOn = false;
+// Modo jogo (games.h): tela Jogos em uso. Avisos, Spotify, clima e agenda esperam sair dela; o LED vira luz de jogo.
+volatile bool gameFocus = false;
 struct SimKeep { int theme, outfit, uiTheme, face; } simKeep;
 SimKeep looks() { if (simOn) return simKeep; return { S.theme, S.outfit, S.uiTheme, S.face }; }
 void simStop();
+void simStart();
 
 void loadSettings() {
   prefs.begin("relogio", true);

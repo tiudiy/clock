@@ -3,7 +3,7 @@
 #include <functional>
 #include <algorithm>
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
+#include "tls.h"
 #include <HTTPClient.h>
 #include <WebServer.h>
 #include <DNSServer.h>
@@ -85,7 +85,7 @@ static float hhmm(const char* iso) { const char* t = strchr(iso, 'T'); if (!t) r
 // de verdade agora, medido. Os modelos do Open-Meteo são previsão e erram muito em
 // pancadas de verão no Brasil (diziam tempestade com céu só nublado). Grátis, sem chave.
 static bool fetchObs() {
-  WiFiClientSecure c; c.setInsecure(); HTTPClient h; h.setTimeout(10000);
+  TLSClient c; c.setInsecure(); HTTPClient h; h.setTimeout(10000);
   char url[200];
   snprintf(url, sizeof(url), "https://aviationweather.gov/api/data/metar?format=json&bbox=%.2f,%.2f,%.2f,%.2f", S.lat - 0.6f, S.lon - 0.6f, S.lat + 0.6f, S.lon + 0.6f);
   h.useHTTP10(true);
@@ -123,7 +123,7 @@ static bool fetchObs() {
 }
 
 static bool fetchWeather() {
-  WiFiClientSecure c; c.setInsecure();
+  TLSClient c; c.setInsecure();
   HTTPClient h;
   char url[768];
   snprintf(url, sizeof(url), "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover,precipitation,rain,showers,is_day,uv_index&minutely_15=precipitation&past_minutely_15=2&forecast_minutely_15=2&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=7&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max,precipitation_sum,uv_index_max&timezone=auto&forecast_days=4", S.lat, S.lon);
@@ -161,7 +161,7 @@ static bool fetchWeather() {
 static bool fetchIcs() {
   if (!S.ics.length()) { agenda::cal.clear(); icsStatus = "sem calendario"; return false; }
   String url = S.ics; url.replace("webcal://", "https://");
-  WiFiClientSecure c; c.setInsecure();
+  TLSClient c; c.setInsecure();
   HTTPClient h; h.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS); h.setTimeout(15000);
   if (!h.begin(c, url)) { icsStatus = "endereco invalido"; return false; }
   int code = h.GET();
@@ -188,8 +188,9 @@ static bool fetchIcs() {
 static void ntfyTask(void*) {
   String lastId = "";
   for (;;) {
+    if (gameFocus) { ntfyStatus = "em pausa: modo jogo"; delay(500); continue; }
     if (!S.ntfy.length() || WiFi.status() != WL_CONNECTED) { ntfyStatus = S.ntfy.length() ? "sem Wi-Fi" : "desligado"; delay(3000); continue; }
-    WiFiClientSecure c; c.setInsecure(); c.setTimeout(70);
+    TLSClient c; c.setInsecure(); c.setTimeout(70);
     ntfyRestart = false;
     if (!c.connect("ntfy.sh", 443)) { ntfyStatus = "sem conexao com ntfy.sh"; delay(10000); continue; }
     String path = "/" + S.ntfy + "/json" + (lastId.length() ? "?since=" + lastId : "");
@@ -197,7 +198,7 @@ static void ntfyTask(void*) {
     ntfyStatus = "conectado a ntfy.sh/" + S.ntfy;
     bool body = false;
     uint32_t lastData = millis();
-    while (c.connected() && !ntfyRestart) {
+    while (c.connected() && !ntfyRestart && !gameFocus) {
       if (!c.available()) { if (millis() - lastData > 90000) break; delay(20); continue; }
       String l = c.readStringUntil('\n'); lastData = millis(); l.trim();
       if (!body) { if (l.length() == 0) body = true; continue; }
@@ -225,6 +226,7 @@ static void ntfyTask(void*) {
 static void bgTask(void*) {
   uint32_t lastWx = 0, lastIcs = 0;
   for (;;) {
+    if (gameFocus) { delay(500); continue; }
     if (simOn) { delay(1000); continue; }   // simulação: o clima é inventado, e reiniciar para achar o Wi-Fi interromperia a amostra
     if (WiFi.status() == WL_CONNECTED) {
       if (wantWx) { wantWx = false; lastWx = 0; }
@@ -256,7 +258,7 @@ static String stateJson() {
   for (auto& n : agenda::history) { JsonObject o = hi.add<JsonObject>(); o["src"] = n.src; o["t"] = n.title; o["msg"] = n.msg; o["at"] = n.at; }
   JsonObject st = d["status"].to<JsonObject>();
   st["ip"] = ip; st["ap"] = apMode; st["rssi"] = WiFi.RSSI(); st["ntfy"] = ntfyStatus; st["ics"] = icsStatus; st["temp"] = W.temp; st["wx"] = W.kind; st["wcode"] = W.code; st["rainMM"] = W.rainMM; st["wxSrc"] = W.src; st["wxStn"] = W.stn; st["wxAge"] = W.obsAge; st["forceWx"] = forceWx;
-  st["time"] = pad2(NOW.tm_hour) + ":" + pad2(NOW.tm_min); st["heap"] = ESP.getFreeHeap(); st["psram"] = ESP.getFreePsram(); st["fw"] = "1.9.2"; st["sim"] = (bool)simOn;
+  st["time"] = pad2(NOW.tm_hour) + ":" + pad2(NOW.tm_min); st["heap"] = ESP.getFreeHeap(); st["psram"] = ESP.getFreePsram(); st["fw"] = "1.12.0"; st["sim"] = (bool)simOn;
   st["bat"] = bat::pct; st["batV"] = roundf(bat::volts * 100) / 100; st["batPinMv"] = bat::pinMv; st["chg"] = bat::chg.on; st["usb"] = bat::usb;
   s["spId"] = S.spId; s["spSec"] = S.spSec.length() > 0; s["spOk"] = S.spRef.length() > 0; s["spBan"] = S.spBanner;
   { spot::Now n = spot::snap(); JsonObject sp = d["spotify"].to<JsonObject>(); sp["status"] = spot::status; sp["playing"] = n.playing; sp["title"] = n.title; sp["artist"] = n.artist; sp["prog"] = spot::progress(n); sp["dur"] = n.dur; sp["vol"] = n.vol; sp["cmd"] = spot::lastCmd; sp["noScope"] = (bool)spot::noScope; sp["redirect"] = spot::REDIRECT; sp["scopes"] = spot::SCOPES; }
@@ -335,7 +337,7 @@ static void setupServer() {
   server.on("/api/ics", HTTP_POST, []() { wantIcs = true; server.send(200, "application/json", "{\"ok\":true}"); });
   server.on("/api/geocode", HTTP_GET, []() {
     String q = server.arg("q"); if (q.length() < 2 || apMode) { server.send(200, "application/json", "[]"); return; }
-    WiFiClientSecure c; c.setInsecure(); HTTPClient h;
+    TLSClient c; c.setInsecure(); HTTPClient h;
     String url = "https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name=" + urlenc(q);
     if (!h.begin(c, url) || h.GET() != 200) { h.end(); server.send(502, "application/json", "[]"); return; }
     JsonDocument in; deserializeJson(in, h.getStream()); h.end();

@@ -21,6 +21,22 @@ static Note notes[16];
 static volatile int nNotes = 0;
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 
+// Som dos jogos: fila de amostras (mono, 16 kHz) que a tarefa de áudio mistura com os sons do relógio
+static const uint32_t GN = 2048;
+static int16_t gBuf[GN];
+static volatile uint32_t gHead = 0, gTail = 0, gameGaps = 0;   // total escrito, total lido e quantas vezes faltou som
+static volatile bool gameOn = false;
+static void gameStart() { gTail = gHead; gameGaps = 0; gameOn = true; }
+static void gameStop() { gameOn = false; }
+// Espera haver espaço: é isso que mantém o jogo na velocidade certa
+static void gameWrite(const int16_t* s, int n) {
+  uint32_t t0 = millis();
+  while (gHead - gTail > 420 && millis() - t0 < 60) vTaskDelay(1);
+  uint32_t h = gHead;
+  for (int i = 0; i < n; i++) gBuf[(h + i) % GN] = s[i];
+  __sync_synchronize(); gHead = h + n;
+}
+
 static bool wr(uint8_t reg, uint8_t val) {
   Wire.beginTransmission(ES8311_ADDR); Wire.write(reg); Wire.write(val);
   return Wire.endTransmission() == 0;
@@ -89,6 +105,11 @@ static void task(void*) {
   for (;;) {
     // Síntese
     uint32_t now = millis();
+    bool game = gameOn; int gGot = 0; uint32_t gT = gTail;
+    if (game) {
+      for (int w = 0; w < 12 && gHead - gT < 256 && gameOn; w++) vTaskDelay(1);
+      gGot = min((uint32_t)256, gHead - gT); if (gGot < 256 && gameOn) gameGaps = gameGaps + 1;
+    }
     for (int i = 0; i < 256; i++) {
       float s = 0;
       portENTER_CRITICAL(&mux);
@@ -105,8 +126,10 @@ static void task(void*) {
       }
       portEXIT_CRITICAL(&mux);
       int16_t v = (int16_t)(constrain(s, -1.0f, 1.0f) * 9000);
+      if (i < gGot) v = constrain((int)v + gBuf[(gT + i) % GN], -32768, 32767);
       out[i * 2] = v; out[i * 2 + 1] = v;
     }
+    if (game) gTail = gT + gGot;
     // Remove notas que acabaram
     portENTER_CRITICAL(&mux);
     int j = 0;
@@ -126,7 +149,8 @@ static void task(void*) {
       float p = pk / 32768.0f; peak = p;
       // Palma: pico forte e curto, bem acima do nível médio
       env = env * 0.95f + lv * 0.05f;
-      if (p > 0.55f && lv > env * 3 && millis() - clapAt > 180 && nNotes == 0) {
+      if (game) level = 0;   // o som do jogo não vira palma nem sopro
+      else if (p > 0.55f && lv > env * 3 && millis() - clapAt > 180 && nNotes == 0) {
         if (millis() - clapAt < 600) clapCount++; else clapCount = 1;
         clapAt = millis();
       }

@@ -3,7 +3,7 @@
 // o relógio troca o código por um refresh token e passa a perguntar a música a cada poucos segundos.
 #pragma once
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
+#include "tls.h"
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <base64.h>
@@ -54,7 +54,7 @@ static String formEnc(const String& s) { String o; const char* h = "0123456789AB
 
 // Pede um token em accounts.spotify.com. body já em form-urlencoded. Guarda um refresh token novo se vier.
 static int tokenCall(const String& body, String& err) {
-  WiFiClientSecure c; c.setInsecure(); HTTPClient h; h.setTimeout(8000);
+  TLSClient c; c.setInsecure(); HTTPClient h; h.setTimeout(8000);
   if (!h.begin(c, "https://accounts.spotify.com/api/token")) { err = "sem conexao"; return -1; }
   h.addHeader("Authorization", basic()); h.addHeader("Content-Type", "application/x-www-form-urlencoded");
   int code = h.POST(body);
@@ -84,10 +84,10 @@ static String exchange(const String& code) {
 static void forget() { S.spRef = ""; token = ""; saveSettings(); xSemaphoreTake(mx, portMAX_DELAY); cur = Now(); xSemaphoreGive(mx); status = "desligado"; }
 
 // Conexão reaproveitada com api.spotify.com (evita um aperto de mão TLS a cada consulta)
-static WiFiClientSecure* api = nullptr;
+static TLSClient* api = nullptr;
 static int apiCall(const char* method, const String& path, bool parse) {
   if (!token.length() || millis() > tokenUntil) { if (!refresh()) return -2; }
-  if (!api) { api = new WiFiClientSecure(); api->setInsecure(); }
+  if (!api) { api = new TLSClient(); api->setInsecure(); }
   errMsg = ""; errReason = "";
   HTTPClient h; h.setReuse(true); h.setTimeout(6000);
   if (!h.begin(*api, "https://api.spotify.com/v1" + path)) return -1;
@@ -148,6 +148,7 @@ static int order(const char* name, const char* method, const String& path) {
 static void task(void*) {
   uint32_t next = 0;
   for (;;) {
+    if (gameFocus) { if (api) { delete api; api = nullptr; } pendingCmd = 0; pendingVol = -1; status = "em pausa: modo jogo"; delay(300); continue; }
     bool due = wake || millis() >= next, asked = pendingCmd || pendingVol >= 0;
     // pedido que não dá para mandar agora é descartado: não pode sair sozinho minutos depois
     if (asked && (millis() < backoffUntil || (configured() && WiFi.status() != WL_CONNECTED))) { say(millis() < backoffUntil ? "Muitos pedidos, espere um pouco" : "Sem Wi-Fi agora"); pendingCmd = 0; pendingVol = -1; optUntil = volUntil = 0; }

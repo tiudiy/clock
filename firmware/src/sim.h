@@ -15,7 +15,7 @@ enum Fx { F_NONE, F_BUILD, F_BIRDS, F_STAR, F_AVISOS, F_ALARME, F_TEMAS, F_MUSIC
 // É para vitrine: cada volta dura cerca de 1 minuto e passa por todos os climas e horários na tela da hora, e no fim por
 // algumas telas internas. As brincadeiras e as telas internas se revezam em 3 voltas.
 struct Scene { uint8_t lap, page, face, hh, mm; const char* wx; int8_t temp; uint8_t wind; int8_t outfit; uint8_t ui; int8_t act; uint8_t ds; uint8_t fx; };
-enum { P_RELOGIO, P_TEMPO, P_DETALHES, P_FOCO, P_TIMER, P_CRONO, P_AGENDA, P_MUNDO, P_CALEND, P_RESPIRAR, P_MUSICA, P_SISTEMA };
+enum { P_RELOGIO, P_TEMPO, P_DETALHES, P_FOCO, P_TIMER, P_CRONO, P_AGENDA, P_MUNDO, P_CALEND, P_RESPIRAR, P_MUSICA, P_JOGOS, P_SISTEMA };
 static const int LAPS = 3;
 static const Scene SCENES[] = {
   // amanhecer
@@ -60,13 +60,14 @@ static const Scene SCENES[] = {
   { 0, P_RELOGIO,  0, 20, 40, "storm", 19, 28,  1, 0, I_UMBRELLA, 32, F_NONE },
   { 0, P_RELOGIO,  0, 21, 10, "snow",   1,  8,  5, 0, I_WANDER,   32, F_NONE },
   { 0, P_RELOGIO,  0, 23, 10, "clear", 18,  4, -1, 0, -1,         26, F_NONE },
-  // outros mostradores e telas internas, 6 por volta
+  // outros mostradores e telas internas, 6 ou 7 por volta
   { 1, P_RELOGIO,  1, 11, 25, "cloud", 27, 28, -1, 0, -1,         16, F_NONE },      // Grande
   { 1, P_TEMPO,    0, 10,  5, "clear", 25,  9, -1, 0, -1,         16, F_NONE },
   { 1, P_AGENDA,   0, 12, 40, "clear", 27,  8, -1, 0, -1,         16, F_NONE },
   { 1, P_RELOGIO,  3, 18, 25, "clear", 23,  8, -1, 0, -1,         16, F_NONE },      // Analógico
   { 1, P_MUSICA,   0, 16, 40, "clear", 27,  8, -1, 0, -1,         16, F_MUSICA },
   { 1, P_FOCO,     0,  9, 15, "clear", 22,  8, -1, 0, -1,         16, F_NONE },
+  { 1, P_JOGOS,    0, 19, 30, "clear", 22,  8, -1, 0, -1,         16, F_NONE },
   { 2, P_RELOGIO,  2, 21, 15, "clear", 21,  6, -1, 0, -1,         21, F_TEMAS },     // Neon em todas as cores
   { 2, P_DETALHES, 0, 17, 10, "rain",  21, 14, -1, 1, -1,         16, F_NONE },
   { 2, P_CALEND,   0, 18, 30, "clear", 23,  8, -1, 2, -1,         16, F_NONE },
@@ -205,3 +206,4 @@ static void hint(LGFX_Sprite& s) {
 }  // namespace sim
 
 void simStop() { sim::stop(); }
+void simStart() { sim::start(); }

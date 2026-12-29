@@ -23,7 +23,7 @@ static bool stripOn() { return S.face == 0 && px::musicOn(); }
 // Lugares que abrem a gaveta: a bolinha e, com música tocando, a faixa de baixo
 static bool hot(int x, int y) {
   if (open || !available()) return false;
-  return (x >= DOT_X - 24 && y >= SB && y < DOT_Y + 24) || (stripOn() && y >= SB + px::BAR_Y - 4);
+  return (x >= DOT_X - 24 && y >= SB && y < DOT_Y + 13 /* logo abaixo fica o atalho dos jogos */) || (stripOn() && y >= SB + px::BAR_Y - 4);
 }
 static void show() { open = true; vol.drag = false; lastUse = millis(); if (!simOn) spot::wake = true; audio::sfx("tap"); }
 static void hide(bool snd = true) { if (open && snd) audio::sfx("tap"); open = false; vol.drag = false; }

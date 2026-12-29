@@ -79,7 +79,7 @@ static void dismiss() {
   for (auto& n : history) if (n.at == cur.at && n.title == cur.title) n.read = true;
   showing = false; audio::sfx("tap");
 }
-static void ring(const String& label) { if (simOn) { notify("alarme", label, "tocou durante a simulacao"); return; } alarmOn = true; alarmT = 0; beepT = 0; alarmLabel = label; }
+static void ring(const String& label) { if (simOn) { notify("alarme", label, "tocou durante a simulacao"); return; } if (gameFocus) { notify("alarme", label, "tocou durante o jogo"); return; } alarmOn = true; alarmT = 0; beepT = 0; alarmLabel = label; }
 static void stopAlarm() { if (alarmOn) { alarmOn = false; audio::sfx("yay"); } }
 
 // Ocorrências de hoje, ordenadas: (minuto, evento)
@@ -114,12 +114,13 @@ template <typename F> void update(float dt, F onNew) {
     }
   }
   if (alarmOn) { alarmT += dt; beepT -= dt; if (beepT <= 0) { beepT = 1.1f; audio::alarmBeep(min(1.0f, alarmT / 12)); } if (alarmT > 120) stopAlarm(); }
-  if (!simOn && !showing && !alarmOn && lock) {
+  if (!simOn && !gameFocus && !showing && !alarmOn && lock) {
     xSemaphoreTake(lock, portMAX_DELAY);
     if (!queue.empty()) { cur = queue.front(); queue.erase(queue.begin()); showing = true; curT = 0; curLife = cur.prio >= 5 ? 1e9 : cur.prio >= 4 ? 14 : 9; repT = 8; }
     xSemaphoreGive(lock);
     if (showing) { if (!quiet() || cur.prio >= 5) audio::sfx(cur.src == "email" || cur.src == "whatsapp" || cur.src == "agenda" || cur.src == "chat" ? cur.src.c_str() : cur.src == "teams" ? "teams" : cur.src == "spotify" ? "tap" : "aviso"); onNew(srcIndex(cur.src)); }
   }
+  if (gameFocus) showing = false;
   if (showing) { curT += dt; if (cur.prio >= 5) { repT -= dt; if (repT <= 0) { repT = 8; audio::sfx("aviso"); } } if (curT > curLife) showing = false; }
 }
 

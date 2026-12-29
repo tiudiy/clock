@@ -32,7 +32,7 @@ static void update(float dt) {
   if (focusRun) { focusLeft -= dt; if (focusLeft <= 0) {
     if (!focusBreak) { focusDone++; focusBreak = true; focusLeft = 5 * 60; agenda::notify("agenda", "Pausa de 5 minutos", "foco " + String(focusDone) + " feito"); }
     else { focusBreak = false; focusLeft = 25 * 60; agenda::notify("agenda", "Hora de focar", "25 minutos"); }
-    audio::sfx("chime"); } }
+    if (!gameFocus) audio::sfx("chime"); } }
   if (timerRun) { timerLeft -= dt; if (timerLeft <= 0) { timerLeft = 0; timerRun = false; agenda::ring("Timer"); } }
   if (swRun) swT += dt;
 }
