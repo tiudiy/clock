@@ -1,0 +1,6 @@
+{
+  "name": "nofrendo",
+  "version": "3.0.0",
+  "description": "Emulador de NES Nofrendo, da versao do retro-go (github.com/ducalex/retro-go, commit 4ced1206). Licenca GPL v2, ver src/COPYING.",
+  "build": { "flags": ["-O3", "-Wno-array-bounds", "-Wno-format", "-I src"], "libArchive": false }
+}
